@@ -1,3 +1,17 @@
+import type { NimiAIConfigEffectiveSelection } from '@nimiplatform/sdk/ai';
+
+export function supportsWorkspaceTools(selection: NimiAIConfigEffectiveSelection | undefined) {
+  if (selection?.state !== 'ready' || !selection.resource) return false;
+  const resource = selection.resource;
+  const target = resource.oneofKind === 'local' ? resource.local
+    : resource.oneofKind === 'cloud' ? resource.cloud.target : resource.external.target;
+  const tools = target.textBehaviors?.find(behavior =>
+    behavior.kind === 'tool-use' && behavior.configurationState === 'configured'
+  )?.configuredToolUse;
+  return !!tools?.supportsSync && tools.supportsToolResultRoundTrip &&
+    tools.supportedToolSpecKinds.includes('function') && tools.supportedToolChoiceModes.includes('auto');
+}
+
 /** Public Workspace business vocabulary. No arbitrary URL, header, or Nimi method input. */
 export const WORKSPACE_INTEGRATION_ID = 'io.github.nimiplatform.anything-llm.workspace.v1';
 export const CHUNK_BYTES = 128 * 1024;

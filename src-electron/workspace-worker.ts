@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { runWorkspaceMedia, uploadWorkspaceAttachment } from './workspace-media.js';
+import { supportsWorkspaceTools } from './workspace-contract.js';
 import { asNimiError } from '@nimiplatform/sdk';
 import type { NimiElectronAppBusinessServices } from '@nimiplatform/kit/shell/electron/main';
 
@@ -92,10 +93,7 @@ export class WorkspaceWorker {
           if (spec?.type === 'workspace-text-options') {
             const config = await this.services.aiConfig.get();
             const selected = config.effectiveSelections.find(row => row.capabilityContract === 'text.generate');
-            const resource = selected?.resource;
-            const target = resource?.oneofKind === 'local' ? resource.local : resource?.oneofKind === 'external' ? resource.external : resource?.oneofKind === 'cloud' ? resource.cloud : null;
-            const behaviors = target && 'textBehaviors' in target ? target.textBehaviors : [];
-            output = { tools: Boolean(behaviors?.some(behavior => behavior.configurationState === 'configured' && behavior.configuredToolUse?.supportsSync && behavior.configuredToolUse.supportedToolSpecKinds.includes('function'))) };
+            output = { tools: supportsWorkspaceTools(selected) };
           } else if (['text-generate','text-embed','text-rerank'].includes(spec?.type)) {
             if (spec.type === 'text-generate') {
               for (const message of spec.messages) {
