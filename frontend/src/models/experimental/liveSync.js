@@ -1,10 +1,11 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
 const LiveDocumentSync = {
   featureFlag: "experimental_live_file_sync",
   toggleFeature: async function (updatedStatus = false) {
-    return await fetch(`${API_BASE}/experimental/toggle-live-sync`, {
+    return await workspaceFetch(`${API_BASE}/experimental/toggle-live-sync`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ updatedStatus }),
@@ -20,7 +21,7 @@ const LiveDocumentSync = {
       });
   },
   queues: async function () {
-    return await fetch(`${API_BASE}/experimental/live-sync/queues`, {
+    return await workspaceFetch(`${API_BASE}/experimental/live-sync/queues`, {
       headers: baseHeaders(),
     })
       .then((res) => {
@@ -36,7 +37,7 @@ const LiveDocumentSync = {
 
   // Should be in Workspaces but is here for now while in preview
   setWatchStatusForDocument: async function (slug, docPath, watchStatus) {
-    return fetch(`${API_BASE}/workspace/${slug}/update-watch-status`, {
+    return workspaceFetch(`${API_BASE}/workspace/${slug}/update-watch-status`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ docPath, watchStatus }),

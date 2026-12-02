@@ -1,0 +1,8 @@
+@import "tailwindcss" source(none);
+@import "@nimiplatform/kit/ui/styles.css";
+@source "./";
+@source "../../../node_modules/@nimiplatform/kit/dist";
+
+.anythingllm-shell { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.anythingllm-workspace { flex: 1; min-height: 0; overflow: auto; position: relative; }
+.anythingllm-models { position: fixed; inset: 5vh max(4vw, calc((100vw - 58rem) / 2)); z-index: 50; overflow: auto; padding: 1.25rem; background: var(--theme-bg-primary, white); color: var(--theme-text-primary, #18181b); }

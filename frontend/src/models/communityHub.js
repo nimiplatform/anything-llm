@@ -1,3 +1,4 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -8,7 +9,7 @@ const CommunityHub = {
    * @returns {Promise<{error: string | null, item: object | null}>}
    */
   getItemFromImportId: async (importId) => {
-    return await fetch(`${API_BASE}/community-hub/item`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/item`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ importId }),
@@ -30,7 +31,7 @@ const CommunityHub = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   applyItem: async (importId, options = {}) => {
-    return await fetch(`${API_BASE}/community-hub/apply`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/apply`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ importId, options }),
@@ -51,7 +52,7 @@ const CommunityHub = {
    * @returns {Promise<{error: string | null, item: object | null}>}
    */
   importBundleItem: async (importId) => {
-    return await fetch(`${API_BASE}/community-hub/import`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/import`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ importId }),
@@ -75,7 +76,7 @@ const CommunityHub = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   updateSettings: async (data) => {
-    return await fetch(`${API_BASE}/community-hub/settings`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/settings`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -97,7 +98,7 @@ const CommunityHub = {
    * @returns {Promise<{connectionKey: string | null, error: string | null}>}
    */
   getSettings: async () => {
-    return await fetch(`${API_BASE}/community-hub/settings`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/settings`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -118,7 +119,7 @@ const CommunityHub = {
    * @returns {Promise<{agentSkills: {items: [], hasMore: boolean, totalCount: number}, systemPrompts: {items: [], hasMore: boolean, totalCount: number}, slashCommands: {items: [], hasMore: boolean, totalCount: number}}>}
    */
   fetchExploreItems: async () => {
-    return await fetch(`${API_BASE}/community-hub/explore`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/explore`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -138,7 +139,7 @@ const CommunityHub = {
    * @returns {Promise<{success: boolean, error: string | null, createdByMe: object, teamItems: object[]}>}
    */
   fetchUserItems: async () => {
-    return await fetch(`${API_BASE}/community-hub/items`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/items`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -165,7 +166,7 @@ const CommunityHub = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   createSystemPrompt: async (data) => {
-    return await fetch(`${API_BASE}/community-hub/system-prompt/create`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/system-prompt/create`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -188,7 +189,7 @@ const CommunityHub = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   createAgentFlow: async (data) => {
-    return await fetch(`${API_BASE}/community-hub/agent-flow/create`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/agent-flow/create`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -212,7 +213,7 @@ const CommunityHub = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   createSlashCommand: async (data) => {
-    return await fetch(`${API_BASE}/community-hub/slash-command/create`, {
+    return await workspaceFetch(`${API_BASE}/community-hub/slash-command/create`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),

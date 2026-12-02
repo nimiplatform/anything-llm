@@ -1,4 +1,5 @@
 function getSTTProvider() {
+  if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return require('../nimi/media');
   const provider = process.env.STT_PROVIDER || "native";
   switch (provider) {
     case "openai":

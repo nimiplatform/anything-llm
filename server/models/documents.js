@@ -3,7 +3,6 @@ const { getVectorDbClass } = require("../utils/helpers");
 const prisma = require("../utils/prisma");
 const { Telemetry } = require("./telemetry");
 const { EventLogs } = require("./eventLogs");
-const { safeJsonParse } = require("../utils/http");
 const { getModelTag } = require("../endpoints/utils");
 
 const Document = {
@@ -17,7 +16,8 @@ const Document = {
    * }}
    */
   parseDocumentTypeAndSource: function (document) {
-    const metadata = safeJsonParse(document.metadata, null);
+    let metadata;
+    try { metadata = JSON.parse(document.metadata); } catch { return { metadata: null, type: null, source: null }; }
     if (!metadata) return { metadata: null, type: null, source: null };
     if (typeof metadata.chunkSource !== "string")
       return { metadata, type: null, source: null };

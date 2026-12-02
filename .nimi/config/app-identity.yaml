@@ -1,0 +1,8 @@
+app_id: io.github.nimiplatform.anything-llm
+display_name: AnythingLLM
+version: 1.20.0
+npm_package_name: anything-llm
+cargo_package_name: anything-llm-shell
+native_bundle_identifier: ai.nimi.apps.io.github.nimiplatform.anything-llm
+package_author: Timothy Carambat (Mintplex Labs)
+identity_role: scaffold-generated-authoring-input

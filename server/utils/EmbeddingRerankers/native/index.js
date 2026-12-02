@@ -60,6 +60,7 @@ class NativeEmbeddingReranker {
    * to avoid having to wait for the models to download on the first rerank call.
    */
   async preload() {
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return;
     try {
       this.log(`Preloading reranker suite...`);
       await this.initClient();
@@ -77,6 +78,7 @@ class NativeEmbeddingReranker {
   }
 
   async initClient() {
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return;
     if (
       NativeEmbeddingReranker.#transformers &&
       NativeEmbeddingReranker.#model &&
@@ -227,6 +229,14 @@ class NativeEmbeddingReranker {
    * @returns {Promise<any[]>} - The reranked list of documents.
    */
   async rerank(query, documents, options = { topK: 4 }) {
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") {
+      if (!documents.length) return [];
+      const { execute } = require("../../nimi/model");
+      const output = await execute({ type: "text-rerank", query, documents: documents.map(row => row.text) });
+      return output.results.slice(0, options.topK).map(({ index, relevanceScore }) => ({
+        ...documents[index], rerank_corpus_id: index, rerank_score: relevanceScore,
+      }));
+    }
     await this.initClient();
     const model = NativeEmbeddingReranker.#model;
     const tokenizer = NativeEmbeddingReranker.#tokenizer;

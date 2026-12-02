@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import System from "@/models/system";
-import BrowserNativeSTT from "./BrowserNative";
+const BrowserNativeSTT = lazy(() => import("./BrowserNative"));
 import ServerSTT from "./ServerSTT";
 
 /**
@@ -15,6 +15,7 @@ export default function SpeechToText({ sendCommand }) {
   const [provider, setProvider] = useState(null);
 
   useEffect(() => {
+    if (import.meta.env.VITE_NIMI_PERSONAL_APP) { setProvider("nimi"); return; }
     let cancelled = false;
     System.keys()
       .then((settings) => {
@@ -31,6 +32,6 @@ export default function SpeechToText({ sendCommand }) {
 
   if (provider === null) return null;
   if (provider === "native")
-    return <BrowserNativeSTT sendCommand={sendCommand} />;
+    return <Suspense><BrowserNativeSTT sendCommand={sendCommand} /></Suspense>;
   return <ServerSTT sendCommand={sendCommand} />;
 }

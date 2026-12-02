@@ -1,3 +1,4 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE, fullApiUrl } from "@/utils/constants";
 import { baseHeaders, safeJsonParse } from "@/utils/request";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
@@ -11,7 +12,7 @@ const Workspace = {
   maxContextWindowLimit: 0.8,
 
   new: async function (data = {}) {
-    const { workspace, message } = await fetch(`${API_BASE}/workspace/new`, {
+    const { workspace, message } = await workspaceFetch(`${API_BASE}/workspace/new`, {
       method: "POST",
       body: JSON.stringify(data),
       headers: baseHeaders(),
@@ -24,7 +25,7 @@ const Workspace = {
     return { workspace, message };
   },
   update: async function (slug, data = {}) {
-    const { workspace, message } = await fetch(
+    const { workspace, message } = await workspaceFetch(
       `${API_BASE}/workspace/${slug}/update`,
       {
         method: "POST",
@@ -40,7 +41,7 @@ const Workspace = {
     return { workspace, message };
   },
   modifyEmbeddings: async function (slug, changes = {}) {
-    const { workspace, message } = await fetch(
+    const { workspace, message } = await workspaceFetch(
       `${API_BASE}/workspace/${slug}/update-embeddings`,
       {
         method: "POST",
@@ -56,7 +57,7 @@ const Workspace = {
     return { workspace, message };
   },
   removeQueuedEmbedding: async function (slug, filename) {
-    return fetch(`${API_BASE}/workspace/${slug}/embed-queue`, {
+    return workspaceFetch(`${API_BASE}/workspace/${slug}/embed-queue`, {
       method: "DELETE",
       body: JSON.stringify({ filename }),
       headers: baseHeaders(),
@@ -65,7 +66,7 @@ const Workspace = {
       .catch(() => ({ success: false }));
   },
   chatHistory: async function (slug) {
-    const history = await fetch(`${API_BASE}/workspace/${slug}/chats`, {
+    const history = await workspaceFetch(`${API_BASE}/workspace/${slug}/chats`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -81,7 +82,7 @@ const Workspace = {
    * @returns {Promise<Blob|null>} The PDF blob, or null on failure
    */
   exportChatsToType: async function (slug, threadSlug = null, type = "pdf") {
-    return await fetch(`${API_BASE}/export-chat/${type}`, {
+    return await workspaceFetch(`${API_BASE}/export-chat/${type}`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ workspaceSlug: slug, threadSlug }),
@@ -93,7 +94,7 @@ const Workspace = {
       .catch(() => null);
   },
   updateChatFeedback: async function (chatId, slug, feedback) {
-    const result = await fetch(
+    const result = await workspaceFetch(
       `${API_BASE}/workspace/${slug}/chat-feedback/${chatId}`,
       {
         method: "POST",
@@ -107,7 +108,7 @@ const Workspace = {
   },
 
   deleteChats: async function (slug = "", chatIds = []) {
-    return await fetch(`${API_BASE}/workspace/${slug}/delete-chats`, {
+    return await workspaceFetch(`${API_BASE}/workspace/${slug}/delete-chats`, {
       method: "DELETE",
       headers: baseHeaders(),
       body: JSON.stringify({ chatIds }),
@@ -182,6 +183,7 @@ const Workspace = {
 
     try {
       await fetchEventSource(`${API_BASE}/workspace/${slug}/stream-chat`, {
+        fetch: workspaceFetch,
         method: "POST",
         body: JSON.stringify({ message, attachments, reasoningEffort }),
         headers: baseHeaders(),
@@ -240,7 +242,7 @@ const Workspace = {
     }
   },
   all: async function () {
-    const workspaces = await fetch(`${API_BASE}/workspaces`, {
+    const workspaces = await workspaceFetch(`${API_BASE}/workspaces`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -251,7 +253,7 @@ const Workspace = {
     return workspaces;
   },
   bySlug: async function (slug = "") {
-    const workspace = await fetch(`${API_BASE}/workspace/${slug}`, {
+    const workspace = await workspaceFetch(`${API_BASE}/workspace/${slug}`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -265,7 +267,7 @@ const Workspace = {
    * @returns {Promise<{reasoning: 'unknown' | boolean, reasoningOptions: string[]}>}
    */
   llmCapabilities: async function (slug = "") {
-    const capabilities = await fetch(
+    const capabilities = await workspaceFetch(
       `${API_BASE}/workspace/${slug}/llm-capabilities`,
       { headers: baseHeaders() }
     )
@@ -275,7 +277,7 @@ const Workspace = {
     return capabilities ?? { reasoning: "unknown", reasoningOptions: [] };
   },
   delete: async function (slug) {
-    const result = await fetch(`${API_BASE}/workspace/${slug}`, {
+    const result = await workspaceFetch(`${API_BASE}/workspace/${slug}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -285,7 +287,7 @@ const Workspace = {
     return result;
   },
   wipeVectorDb: async function (slug) {
-    return await fetch(`${API_BASE}/workspace/${slug}/reset-vector-db`, {
+    return await workspaceFetch(`${API_BASE}/workspace/${slug}/reset-vector-db`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -293,7 +295,7 @@ const Workspace = {
       .catch(() => false);
   },
   uploadFile: async function (slug, formData) {
-    const response = await fetch(`${API_BASE}/workspace/${slug}/upload`, {
+    const response = await workspaceFetch(`${API_BASE}/workspace/${slug}/upload`, {
       method: "POST",
       body: formData,
       headers: baseHeaders(),
@@ -303,7 +305,7 @@ const Workspace = {
     return { response, data };
   },
   parseFile: async function (slug, formData) {
-    const response = await fetch(`${API_BASE}/workspace/${slug}/parse`, {
+    const response = await workspaceFetch(`${API_BASE}/workspace/${slug}/parse`, {
       method: "POST",
       body: formData,
       headers: baseHeaders(),
@@ -316,7 +318,7 @@ const Workspace = {
   getParsedFiles: async function (slug, threadSlug = null) {
     const basePath = new URL(`${fullApiUrl()}/workspace/${slug}/parsed-files`);
     if (threadSlug) basePath.searchParams.set("threadSlug", threadSlug);
-    const response = await fetch(basePath, {
+    const response = await workspaceFetch(basePath, {
       method: "GET",
       headers: baseHeaders(),
     });
@@ -325,7 +327,7 @@ const Workspace = {
     return data;
   },
   uploadLink: async function (slug, link) {
-    const response = await fetch(`${API_BASE}/workspace/${slug}/upload-link`, {
+    const response = await workspaceFetch(`${API_BASE}/workspace/${slug}/upload-link`, {
       method: "POST",
       body: JSON.stringify({ link }),
       headers: baseHeaders(),
@@ -336,7 +338,7 @@ const Workspace = {
   },
 
   getSuggestedMessages: async function (slug) {
-    return await fetch(`${API_BASE}/workspace/${slug}/suggested-messages`, {
+    return await workspaceFetch(`${API_BASE}/workspace/${slug}/suggested-messages`, {
       method: "GET",
       cache: "no-cache",
       headers: baseHeaders(),
@@ -352,7 +354,7 @@ const Workspace = {
       });
   },
   setSuggestedMessages: async function (slug, messages) {
-    return fetch(`${API_BASE}/workspace/${slug}/suggested-messages`, {
+    return workspaceFetch(`${API_BASE}/workspace/${slug}/suggested-messages`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ messages }),
@@ -371,7 +373,7 @@ const Workspace = {
       });
   },
   setPinForDocument: async function (slug, docPath, pinStatus) {
-    return fetch(`${API_BASE}/workspace/${slug}/update-pin`, {
+    return workspaceFetch(`${API_BASE}/workspace/${slug}/update-pin`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ docPath, pinStatus }),
@@ -390,22 +392,22 @@ const Workspace = {
       });
   },
   ttsMessage: async function (slug, chatId) {
-    return await fetch(`${API_BASE}/workspace/${slug}/tts/${chatId}`, {
+    return await workspaceFetch(`${API_BASE}/workspace/${slug}/tts/${chatId}`, {
       method: "GET",
       cache: "no-cache",
       headers: baseHeaders(),
     })
-      .then((res) => {
-        if (res.ok && res.status !== 204) return res.blob();
-        throw new Error("Failed to fetch TTS.");
-      })
-      .then((blob) => (blob ? URL.createObjectURL(blob) : null))
-      .catch(() => {
+      .then(async (res) => {
+        if (res.ok && res.status !== 204) return URL.createObjectURL(await res.blob());
+        if (!res.ok && import.meta.env.VITE_NIMI_PERSONAL_APP) {
+          const body = await res.json();
+          throw new Error(body.message || "Read-aloud failed.");
+        }
         return null;
       });
   },
   _updateChat: async function (slug = "", chatId, newText, role = "assistant") {
-    return await fetch(`${API_BASE}/workspace/${slug}/update-chat`, {
+    return await workspaceFetch(`${API_BASE}/workspace/${slug}/update-chat`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ chatId, newText, role }),
@@ -420,7 +422,7 @@ const Workspace = {
       });
   },
   _deleteEditedChats: async function (slug = "", startingId) {
-    return await fetch(`${API_BASE}/workspace/${slug}/delete-edited-chats`, {
+    return await workspaceFetch(`${API_BASE}/workspace/${slug}/delete-edited-chats`, {
       method: "DELETE",
       headers: baseHeaders(),
       body: JSON.stringify({ startingId }),
@@ -435,7 +437,7 @@ const Workspace = {
       });
   },
   deleteChat: async (chatId) => {
-    return await fetch(`${API_BASE}/workspace/workspace-chats/${chatId}`, {
+    return await workspaceFetch(`${API_BASE}/workspace/workspace-chats/${chatId}`, {
       method: "PUT",
       headers: baseHeaders(),
     })
@@ -446,7 +448,7 @@ const Workspace = {
       });
   },
   forkThread: async function (slug = "", threadSlug = null, chatId = null) {
-    return await fetch(`${API_BASE}/workspace/${slug}/thread/fork`, {
+    return await workspaceFetch(`${API_BASE}/workspace/${slug}/thread/fork`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ threadSlug, chatId }),
@@ -468,7 +470,7 @@ const Workspace = {
    * @returns {Promise<{response: {ok: boolean}, data: {success: boolean, error: string|null, document: {id: string, location:string}|null}}>}
    */
   uploadAndEmbedFile: async function (slug, formData) {
-    const response = await fetch(
+    const response = await workspaceFetch(
       `${API_BASE}/workspace/${slug}/upload-and-embed`,
       {
         method: "POST",
@@ -482,7 +484,7 @@ const Workspace = {
   },
 
   deleteParsedFiles: async function (slug, fileIds = []) {
-    const response = await fetch(
+    const response = await workspaceFetch(
       `${API_BASE}/workspace/${slug}/delete-parsed-files`,
       {
         method: "DELETE",
@@ -494,7 +496,7 @@ const Workspace = {
   },
 
   embedParsedFile: async function (slug, fileId) {
-    const response = await fetch(
+    const response = await workspaceFetch(
       `${API_BASE}/workspace/${slug}/embed-parsed-file/${fileId}`,
       {
         method: "POST",
@@ -513,7 +515,7 @@ const Workspace = {
    * @returns {Promise<{locations: (string|null)[]}>} document locations index-aligned with fileIds, null if the move failed
    */
   moveParsedFiles: async function (slug, fileIds = []) {
-    return fetch(`${API_BASE}/workspace/${slug}/move-parsed-files`, {
+    return workspaceFetch(`${API_BASE}/workspace/${slug}/move-parsed-files`, {
       method: "POST",
       body: JSON.stringify({ fileIds }),
       headers: baseHeaders(),
@@ -529,7 +531,7 @@ const Workspace = {
    * @returns {Promise<boolean>}
    */
   deleteAndUnembedFile: async function (slug, documentLocation) {
-    const response = await fetch(
+    const response = await workspaceFetch(
       `${API_BASE}/workspace/${slug}/remove-and-unembed`,
       {
         method: "DELETE",
@@ -582,7 +584,7 @@ const Workspace = {
    * @returns {Promise<{workspaces: [{slug: string, name: string}], threads: [{slug: string, name: string, workspace: {slug: string, name: string}}]}}>}
    */
   searchWorkspaceOrThread: async function (searchTerm) {
-    const response = await fetch(`${API_BASE}/workspace/search`, {
+    const response = await workspaceFetch(`${API_BASE}/workspace/search`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ searchTerm }),
@@ -605,7 +607,7 @@ const Workspace = {
    */
   agentCommandAvailable: async function (slug = null) {
     if (!slug) return { showAgentCommand: true };
-    return await fetch(
+    return await workspaceFetch(
       `${API_BASE}/workspace/${slug}/is-agent-command-available`,
       { headers: baseHeaders() }
     )

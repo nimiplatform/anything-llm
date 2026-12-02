@@ -4,6 +4,7 @@ import showToast from "@/utils/toast";
 import { castToType } from "@/utils/types";
 import { useEffect, useState } from "react";
 import AutosaveForm from "@/components/AutosaveForm";
+import NimiModelSettings from '@/components/NimiModelSettings';
 import AgentLLMSelection from "./AgentLLMSelection";
 import Admin from "@/models/admin";
 import * as Skeleton from "react-loading-skeleton";
@@ -69,7 +70,7 @@ export default function WorkspaceAgentConfiguration({ workspace }) {
         id="agent-settings-form"
         className="w-full xl:w-1/2 flex flex-col gap-y-6"
       >
-        <AgentLLMSelection settings={settings} workspace={workspace} />
+        {import.meta.env.VITE_NIMI_PERSONAL_APP ? <NimiModelSettings /> : <AgentLLMSelection settings={settings} workspace={workspace} />}
         {(!user || user?.role === "admin") && (
           <div className="flex flex-col gap-y-4">
             <a

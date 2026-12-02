@@ -19,7 +19,7 @@ const vectorCachePath =
 const hotdirPath =
   process.env.NODE_ENV === "development"
     ? path.resolve(__dirname, `../../../collector/hotdir`)
-    : path.resolve(process.env.STORAGE_DIR, `../../collector/hotdir`);
+    : path.resolve(process.env.STORAGE_DIR, process.env.ANYTHINGLLM_NIMI_WORKER === "1" ? "collector-hotdir" : "../../collector/hotdir");
 const generatedImagesPath =
   process.env.NODE_ENV === "development"
     ? path.resolve(__dirname, `../../storage/generated-images`)

@@ -1096,7 +1096,9 @@ https://docs.anythingllm.com/agent/intelligent-tool-selection
         `[debug]: ${fn.caller} is attempting to call \`${name}\` tool ${JSON.stringify(args, null, 2)}`
       );
 
-      const result = await fn.handler(args);
+      const result = this.providerInstance.invokeWorkspaceTool
+        ? await this.providerInstance.invokeWorkspaceTool(this, fn, args)
+        : await fn.handler(args);
       Telemetry.sendTelemetry("agent_tool_call", { tool: name }, null, true);
       this.emitter.emit("toolCallResult", {
         toolName: name,
@@ -1264,7 +1266,9 @@ https://docs.anythingllm.com/agent/intelligent-tool-selection
         `[debug]: ${fn.caller} is attempting to call \`${name}\` tool`
       );
 
-      const result = await fn.handler(args);
+      const result = this.providerInstance.invokeWorkspaceTool
+        ? await this.providerInstance.invokeWorkspaceTool(this, fn, args)
+        : await fn.handler(args);
       Telemetry.sendTelemetry("agent_tool_call", { tool: name }, null, true);
       this.emitter.emit("toolCallResult", {
         toolName: name,
@@ -1469,6 +1473,7 @@ https://docs.anythingllm.com/agent/intelligent-tool-selection
    * @returns {Providers.OpenAIProvider} The provider instance.
    */
   #buildProviderForConfig(config) {
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return new (require('../../nimi/agent'))();
     if (typeof config.provider === "object") return config.provider;
     // The effort was validated for the default provider + model only - any
     // other provider or model this config points at gets no reasoning params.

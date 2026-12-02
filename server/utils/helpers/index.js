@@ -170,6 +170,7 @@ function getLLMProvider({
  * @returns {BaseLLMProvider}
  */
 function getLLMProviderConnector({ provider = null, model = null } = {}) {
+  if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") return new (require("../nimi/provider").NimiLLM)();
   const LLMSelection = provider ?? process.env.LLM_PROVIDER ?? "openai";
   const embedder = getEmbeddingEngineSelection();
 
@@ -311,6 +312,7 @@ function getLLMProviderConnector({ provider = null, model = null } = {}) {
  * @returns {BaseEmbedderProvider}
  */
 function getEmbeddingEngineSelection() {
+  if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") return new (require("../nimi/provider").NimiEmbedder)();
   const { NativeEmbedder } = require("../EmbeddingEngines/native");
   const engineSelection = process.env.EMBEDDING_ENGINE;
   switch (engineSelection) {
@@ -371,6 +373,7 @@ function getEmbeddingEngineSelection() {
  * @returns {import("../ImageGenerators/base").BaseImageGenerator}
  */
 function getImageGeneratorProvider() {
+  if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return require('../nimi/media').imageGenerator;
   const provider = process.env.IMAGE_GEN_PROVIDER;
   switch (provider) {
     case "openai":
@@ -412,6 +415,7 @@ function getImageGeneratorProvider() {
  * @returns {BaseLLMProviderClass}
  */
 function getLLMProviderClass({ provider = null } = {}) {
+  if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") return require("../nimi/provider").NimiLLM;
   switch (provider) {
     case "openai":
       const { OpenAiLLM } = require("../AiProviders/openAi");
@@ -546,6 +550,7 @@ function getLLMProviderClass({ provider = null } = {}) {
  * @returns {string | null}
  */
 function getBaseLLMProviderModel({ provider = null } = {}) {
+  if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return 'Nimi';
   switch (provider) {
     case "openai":
       return process.env.OPEN_MODEL_PREF;

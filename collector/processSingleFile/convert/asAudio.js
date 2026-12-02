@@ -24,7 +24,8 @@ async function asAudio({
   options = {},
   metadata = {},
 }) {
-  const WhisperProvider = WHISPER_PROVIDERS.hasOwnProperty(
+  const WhisperProvider = process.env.ANYTHINGLLM_NIMI_WORKER === '1'
+    ? require('../../../server/utils/nimi/media').NimiWhisper : WHISPER_PROVIDERS.hasOwnProperty(
     options?.whisperProvider
   )
     ? WHISPER_PROVIDERS[options?.whisperProvider]

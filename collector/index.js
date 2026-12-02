@@ -222,10 +222,13 @@ app.all("*", function (_, response) {
   response.sendStatus(200);
 });
 
-app
-  .listen(COLLECTOR_PORT, async () => {
+const supervised = process.env.ANYTHINGLLM_NIMI_WORKER === "1";
+function startCollector() {
+const server = app
+  .listen(supervised ? 0 : COLLECTOR_PORT, supervised ? "127.0.0.1" : undefined, async () => {
     await wipeCollectorStorage();
-    console.log(`Document processor app listening on port ${COLLECTOR_PORT}`);
+    if (supervised) process.send({ type: "ready", port: server.address().port });
+    console.log(`Document processor app listening on port ${server.address().port}`);
   })
   .on("error", function (_) {
     process.once("SIGUSR2", function () {
@@ -235,3 +238,6 @@ app
       process.kill(process.pid, "SIGINT");
     });
   });
+}
+if (supervised) process.once("message", startCollector);
+else startCollector();

@@ -261,8 +261,9 @@ const websocket = {
           skillName,
           payload = {},
           description = null,
+          allowRemembered = true,
         }) {
-          if (skillIsAutoApproved({ skillName })) {
+          if (allowRemembered && skillIsAutoApproved({ skillName })) {
             console.log(
               chalk.green(
                 `Skill ${skillName} is auto-approved by AGENT_AUTO_APPROVED_SKILLS`
@@ -277,7 +278,7 @@ const websocket = {
           const {
             AgentSkillWhitelist,
           } = require("../../../../models/agentSkillWhitelist");
-          const isWhitelisted = await AgentSkillWhitelist.isWhitelisted(
+          const isWhitelisted = allowRemembered && await AgentSkillWhitelist.isWhitelisted(
             skillName,
             userId
           );
@@ -374,6 +375,7 @@ const websocket = {
             socket.send(
               JSON.stringify({
                 type: "toolApprovalRequest",
+                allowRemembered,
                 requestId,
                 skillName,
                 payload,
@@ -388,6 +390,13 @@ const websocket = {
             );
           });
         };
+
+        // External tools require a fresh decision on this invocation in the live
+        // workspace. Headless and scheduled jobs do not install this callback.
+        const requestLiveApproval = aibitat.requestToolApproval.bind(aibitat);
+        aibitat.confirmWorkspaceTool = (skillName, payload) => requestLiveApproval({
+          skillName, payload, allowRemembered: false,
+        });
 
         /**
          * Ask the user one or more clarifying questions in a single card and

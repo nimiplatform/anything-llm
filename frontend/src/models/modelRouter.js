@@ -1,9 +1,10 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
 const ModelRouter = {
   getAll: async () => {
-    return await fetch(`${API_BASE}/model-routers`, {
+    return await workspaceFetch(`${API_BASE}/model-routers`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -16,7 +17,7 @@ const ModelRouter = {
   },
 
   get: async (id) => {
-    return await fetch(`${API_BASE}/model-routers/${id}`, {
+    return await workspaceFetch(`${API_BASE}/model-routers/${id}`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -28,7 +29,7 @@ const ModelRouter = {
   },
 
   create: async (data) => {
-    return await fetch(`${API_BASE}/model-routers/new`, {
+    return await workspaceFetch(`${API_BASE}/model-routers/new`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -41,7 +42,7 @@ const ModelRouter = {
   },
 
   update: async (id, data) => {
-    return await fetch(`${API_BASE}/model-routers/${id}`, {
+    return await workspaceFetch(`${API_BASE}/model-routers/${id}`, {
       method: "PUT",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -54,7 +55,7 @@ const ModelRouter = {
   },
 
   delete: async (id) => {
-    return await fetch(`${API_BASE}/model-routers/${id}`, {
+    return await workspaceFetch(`${API_BASE}/model-routers/${id}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -66,7 +67,7 @@ const ModelRouter = {
   },
 
   createRule: async (routerId, data) => {
-    return await fetch(`${API_BASE}/model-routers/${routerId}/rules/new`, {
+    return await workspaceFetch(`${API_BASE}/model-routers/${routerId}/rules/new`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -79,7 +80,7 @@ const ModelRouter = {
   },
 
   updateRule: async (routerId, ruleId, data) => {
-    return await fetch(
+    return await workspaceFetch(
       `${API_BASE}/model-routers/${routerId}/rules/${ruleId}`,
       {
         method: "PUT",
@@ -95,7 +96,7 @@ const ModelRouter = {
   },
 
   deleteRule: async (routerId, ruleId) => {
-    return await fetch(
+    return await workspaceFetch(
       `${API_BASE}/model-routers/${routerId}/rules/${ruleId}`,
       {
         method: "DELETE",
@@ -110,7 +111,7 @@ const ModelRouter = {
   },
 
   reorderRules: async (routerId, ruleUpdates) => {
-    return await fetch(`${API_BASE}/model-routers/${routerId}/rules/reorder`, {
+    return await workspaceFetch(`${API_BASE}/model-routers/${routerId}/rules/reorder`, {
       method: "PUT",
       headers: baseHeaders(),
       body: JSON.stringify({ ruleUpdates }),

@@ -173,7 +173,8 @@ async function wipeCollectorStorage() {
   });
 
   const cleanTmpDir = new Promise((resolve) => {
-    const directory = path.resolve(__dirname, "../../storage/tmp");
+    const directory = process.env.ANYTHINGLLM_NIMI_WORKER === "1"
+      ? path.join(process.env.STORAGE_DIR, "collector-tmp") : path.resolve(__dirname, "../../storage/tmp");
     fs.readdir(directory, (err, files) => {
       if (err) return resolve();
 

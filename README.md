@@ -54,6 +54,19 @@ Chat with your docs. Automate complex workflows with AI Agents. Hyper-configurab
 
 </details>
 
+### Developing this fork with Nimi Home
+
+Start a compatible Nimi Home, sign in and enable Developer Mode. Use the Node and pnpm versions declared in the root package manifest. The development lockfile uses the complete Nimi candidate archives named in `pnpm-workspace.yaml` under `.nimi/local/packages/`. The Windows native binding must match Kit. Audio import and microphone recordings use FFmpeg on the developer machine.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec install-electron --no
+pnpm --filter anything-llm-server exec prisma generate --schema prisma/schema.prisma
+pnpm dev
+```
+
+To reopen development data, run `pnpm exec nimi-app dev --list-registrations` and then `pnpm dev -- --resume <selector>` with the current selector. Run `pnpm exec nimi-app check` and `pnpm exec nimi-app test` for the development checks. Model setup, voices and data storage are described in [the app introduction](NIMI_APP.md).
+
 ### Product Overview
 
 AnythingLLM is the all-in-one AI application that lets you build a private, fully-featured ChatGPT—without compromises. Connect your favorite local or cloud LLM, ingest your documents, and start chatting in minutes. Out of the box you get built-in agents, multi-user support, vector databases, and document pipelines — no extra configuration required.

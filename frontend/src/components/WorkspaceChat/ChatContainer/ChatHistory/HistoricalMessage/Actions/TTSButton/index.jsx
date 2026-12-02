@@ -1,7 +1,8 @@
 import { useTTSProvider } from "@/components/contexts/TTSProvider";
 import NativeTTSMessage from "./native";
 import AsyncTTSMessage from "./asyncTts";
-import PiperTTSMessage from "./piperTTS";
+import { lazy, Suspense } from "react";
+const PiperTTSMessage = lazy(() => import("./piperTTS"));
 
 function WrapTTS({ children }) {
   return <div className="mx-2">{children}</div>;
@@ -11,7 +12,8 @@ export default function TTSMessage({ slug, chatId, message }) {
   const { settings, provider, loading } = useTTSProvider();
   if (!chatId || loading) return null;
 
-  switch (provider) {
+  switch (import.meta.env.VITE_NIMI_PERSONAL_APP ? "nimi" : provider) {
+    case "nimi":
     case "openai":
     case "generic-openai":
     case "elevenlabs":
@@ -24,11 +26,11 @@ export default function TTSMessage({ slug, chatId, message }) {
     case "piper_local":
       return (
         <WrapTTS>
-          <PiperTTSMessage
+          <Suspense><PiperTTSMessage
             chatId={chatId}
             voiceId={settings?.TTSPiperTTSVoiceModel}
             message={message}
-          />
+          /></Suspense>
         </WrapTTS>
       );
     default:

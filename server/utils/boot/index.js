@@ -61,11 +61,11 @@ function bootSSL(app, port = 3001) {
   }
 }
 
-function bootHTTP(app, port = 3001) {
+function bootHTTP(app, port = 3001, host) {
   if (!app) throw new Error('No "app" defined - crashing!');
 
-  app
-    .listen(port, async () => {
+  const server = app
+    .listen(port, host, async () => {
       await migrateWebBrowsingToDefault(); // must run before markOnboarded() so a fresh instance is not mistaken for an existing one.
       await markOnboarded();
       await setupTelemetry();
@@ -75,7 +75,8 @@ function bootHTTP(app, port = 3001) {
       await eagerLoadContextWindows();
       await PushNotifications.setupPushNotificationService();
       await TelegramBotService.bootIfActive();
-      console.log(`Primary server in HTTP mode listening on port ${port}`);
+      if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") process.send({ type: "ready", port: server.address().port });
+      console.log(`Primary server in HTTP mode listening on port ${server.address().port}`);
     })
     .on("error", catchSigTerms);
 

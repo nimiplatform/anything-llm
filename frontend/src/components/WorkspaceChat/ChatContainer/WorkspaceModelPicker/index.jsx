@@ -1,3 +1,4 @@
+import NimiModelSettings from '@/components/NimiModelSettings';
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -40,7 +41,11 @@ async function fetchModelName(slug, setModelName, t) {
   setModelName(await resolveModelName(workspace, systemSettings, t));
 }
 
-export default function WorkspaceModelPicker({ workspaceSlug = null }) {
+export default function WorkspaceModelPicker(props) {
+  return import.meta.env.VITE_NIMI_PERSONAL_APP ? <NimiModelSettings /> : <ProviderModelPicker {...props} />;
+}
+
+function ProviderModelPicker({ workspaceSlug = null }) {
   const { t } = useTranslation();
   const { slug: urlSlug } = useParams();
   const slug = urlSlug ?? workspaceSlug;

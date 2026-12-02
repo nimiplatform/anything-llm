@@ -1748,7 +1748,7 @@ function dumpENV() {
     .map(([key, value]) => `${key}='${sanitizeValue(value)}'`)
     .join("\n");
 
-  const envPath = path.join(__dirname, "../../.env");
+  const envPath = process.env.ANYTHINGLLM_NIMI_WORKER === "1" ? path.join(process.env.STORAGE_DIR, ".env") : path.join(__dirname, "../../.env");
   fs.writeFileSync(envPath, envResult, { encoding: "utf8", flag: "w" });
   return true;
 }

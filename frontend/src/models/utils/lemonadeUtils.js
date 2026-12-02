@@ -1,3 +1,4 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 import { safeJsonParse } from "@/utils/request";
@@ -17,7 +18,7 @@ const LemonadeUtils = {
     // eslint-disable-next-line no-async-promise-executor
     return new Promise(async (resolve) => {
       try {
-        const response = await fetch(
+        const response = await workspaceFetch(
           `${API_BASE}/utils/lemonade/download-model`,
           {
             method: "POST",
@@ -84,7 +85,7 @@ const LemonadeUtils = {
    */
   deleteModel: async function (modelId, basePath = "") {
     try {
-      const response = await fetch(`${API_BASE}/utils/lemonade/delete-model`, {
+      const response = await workspaceFetch(`${API_BASE}/utils/lemonade/delete-model`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({ modelId, basePath }),

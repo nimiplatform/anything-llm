@@ -1,4 +1,5 @@
 function getTTSProvider() {
+  if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return require('../nimi/media');
   const provider = process.env.TTS_PROVIDER || "openai";
   switch (provider) {
     case "openai":

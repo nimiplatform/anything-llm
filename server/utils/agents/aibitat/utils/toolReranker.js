@@ -180,6 +180,7 @@ ${originalTokenCount.toLocaleString()} -> ${newTokenCount.toLocaleString()} toke
       this.log(logText);
       return rerankedTools;
     } catch (error) {
+      if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') throw error;
       this.log(`Error during tool reranking: ${error.message}`);
       this.log("Falling back to original tool set");
       return tools;

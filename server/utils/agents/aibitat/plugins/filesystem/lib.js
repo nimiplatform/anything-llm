@@ -34,13 +34,11 @@ class FilesystemManager {
 
   /**
    * Checks if the filesystem tool is available.
-   * The filesystem tool is only available when running in a docker container
-   * or in development mode.
+   * Nimi workspaces use the account-scoped anythingllm-fs directory.
    * @returns {boolean} True if the tool is available
    */
   isToolAvailable() {
-    if (process.env.NODE_ENV === "development") return true;
-    return process.env.ANYTHING_LLM_RUNTIME === "docker";
+    return process.env.ANYTHINGLLM_NIMI_WORKER === "1" || process.env.NODE_ENV === "development" || process.env.ANYTHING_LLM_RUNTIME === "docker";
   }
 
   #allowedDirectories = [];

@@ -64,7 +64,15 @@ if (
     })
   );
 }
-app.use(cors({ origin: true }));
+const supervised = process.env.ANYTHINGLLM_NIMI_WORKER === "1";
+let workspace;
+app.use(cors({ origin: (origin, next) => next(null, !supervised || origin === workspace?.origin) }));
+if (supervised) {
+  app.use((req, res, next) => {
+    if (!workspace || req.get("X-AnythingLLM-Workspace") !== workspace.token) return res.sendStatus(403);
+    next();
+  });
+}
 // Embed endpoints are public-facing and only accept small payloads, so parse them
 // first with a tight limit. The global parsers below skip already-parsed bodies.
 app.use("/api/embed", [
@@ -195,4 +203,10 @@ app.all("*", function (_, response) {
 
 // In non-https mode we need to boot at the end since the server has not yet
 // started and is `.listen`ing.
-if (!process.env.ENABLE_HTTPS) bootHTTP(app, process.env.SERVER_PORT || 3001);
+if (supervised) {
+  process.once("message", (config) => {
+    if (config.type !== "configure" || !config.token) throw new Error("Missing workspace configuration");
+    workspace = config;
+    bootHTTP(app, 0, "127.0.0.1");
+  });
+} else if (!process.env.ENABLE_HTTPS) bootHTTP(app, process.env.SERVER_PORT || 3001);

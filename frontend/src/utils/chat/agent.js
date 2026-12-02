@@ -102,9 +102,8 @@ const handledEvents = [
 ];
 
 export function websocketURI() {
-  const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  if (API_BASE === "/api") return `${wsProtocol}//${window.location.host}`;
-  return `${wsProtocol}//${new URL(import.meta.env.VITE_API_BASE).host}`;
+  const api = new URL(API_BASE, window.location.href);
+  return `${api.protocol === "https:" ? "wss:" : "ws:"}//${api.host}`;
 }
 
 export default function handleSocketResponse(socket, event, setChatHistory) {
@@ -126,20 +125,28 @@ export default function handleSocketResponse(socket, event, setChatHistory) {
 
   // No message type is defined then this is a generic message
   // that we need to print to the user as a system response
-  if (!data.hasOwnProperty("type") && !socket.supportsAgentStreaming) {
+  if (!data.hasOwnProperty("type")) {
+    const uuid = socket.finalReplyId || socket.streamedReplyId || v4();
+    const alreadyRendered = socket.streamedReplyId === uuid;
+    socket.finalReplyId = null;
+    socket.streamedReplyId = null;
+    if (alreadyRendered) return;
     return setChatHistory((prev) => {
+      const prior = prev.find(msg => msg.uuid === uuid);
       return [
-        ...prev.filter((msg) => !!msg.content),
+        ...prev.filter((msg) => msg.uuid !== uuid && !!msg.content),
         {
-          uuid: v4(),
+          ...prior,
+          uuid,
+          type: 'textResponse',
           content: data.content,
           role: "assistant",
-          sources: [],
+          sources: [...(prior?.sources || []), ...takeBufferedCitations(uuid)],
           closed: true,
           error: null,
           animate: false,
           pending: false,
-          metrics: {},
+          metrics: prior?.metrics || {},
         },
       ];
     });
@@ -181,9 +188,8 @@ export default function handleSocketResponse(socket, event, setChatHistory) {
         tagPromptChatId(prev, data.content.chatId)
       );
 
-    // Enable agent streaming for the next message so we can handle streaming or non-streaming responses
-    // If we get this message we know the provider supports agentic streaming
-    socket.supportsAgentStreaming = true;
+    if (data.content.type === "textResponseChunk") socket.streamedReplyId = data.content.uuid;
+    if (data.content.type === "usageMetrics") socket.finalReplyId = data.content.uuid;
 
     // trigger TTS auto-play
     if (data.content?.type === "chatId" && data.content?.chatId)
@@ -512,6 +518,7 @@ export default function handleSocketResponse(socket, event, setChatHistory) {
         {
           uuid: v4(),
           type: "toolApprovalRequest",
+          allowRemembered: data.allowRemembered,
           requestId: data.requestId,
           skillName: data.skillName,
           payload: data.payload,

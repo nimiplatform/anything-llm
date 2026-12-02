@@ -1,0 +1,81 @@
+app_id: io.github.nimiplatform.anything-llm
+public_slug: anything-llm
+display_name: AnythingLLM
+version: 1.20.0
+profile: standalone
+manifest_role: submitted-input
+app_access:
+  - runtime.consume
+  - integration.consume
+  - integration.provide
+capability_contract_refs:
+  - text.generate
+  - text.embed
+  - text.rerank
+  - image.generate
+  - audio.transcribe
+  - audio.synthesize
+required_standardized_feature_refs: []
+local_development:
+  electron:
+    host_source_directory: src-electron
+    renderer_origin: http://127.0.0.1:1467
+  web:
+    origin: https://127.0.0.1:4467
+    redirect_uri: https://127.0.0.1:4467/
+    client_id: io.github.nimiplatform.anything-llm.web.dev
+    realm_environment_id: production
+    realm_url: https://realm.nimi.ai
+    official_web_url: https://nimi.ai
+    command: pnpm run dev:web-renderer
+    local:
+      origin: https://127.0.0.1:4467
+      redirect_uri: https://127.0.0.1:4467/
+      client_id: io.github.nimiplatform.anything-llm.web.dev
+storage_policy:
+  kind: app-owned-os-storage
+  os_storage_disclosure:
+    - path_pattern: AnythingLLM workspace under the Nimi Electron host profile
+      purpose: Workspace SQLite database, document uploads and extracted text, chat history and local vector indexes
+      expected_size_band: Determined by document and index sizes
+metadata:
+  summary: Organize documents in workspaces and ask questions with source citations.
+  icon: assets/app-icon.png
+  author: Timothy Carambat (Mintplex Labs) and AnythingLLM contributors
+  homepage_url: https://github.com/nimiplatform/anything-llm
+  support_url: https://github.com/nimiplatform/anything-llm/issues
+safety_profile:
+  intended_audience: general
+  content_descriptors: [unmoderated-shared-content]
+  ai:
+    direct_interaction: true
+    interaction_notice: absent
+    risk_features: []
+    subject_notice: not-applicable
+    outputs:
+      - modality: text
+        exposure: exportable
+        publication_control: not-applicable
+        in_product_notice: absent
+        export_visible_marking: absent
+        machine_readable_marking: absent
+      - modality: image
+        exposure: exportable
+        publication_control: not-applicable
+        in_product_notice: absent
+        export_visible_marking: absent
+        machine_readable_marking: absent
+      - modality: audio
+        exposure: exportable
+        publication_control: not-applicable
+        in_product_notice: absent
+        export_visible_marking: absent
+        machine_readable_marking: absent
+  data_practices:
+    publisher_direct_external_network: true
+    telemetry: [usage-analytics]
+    third_party_account: optional
+    user_content_sharing: private
+    commercial_features: []
+    sensitive_data_categories: [contacts]
+  high_impact_decision_uses: []

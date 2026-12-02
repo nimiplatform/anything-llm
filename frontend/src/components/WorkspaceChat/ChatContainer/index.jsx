@@ -384,7 +384,8 @@ export default function ChatContainer({
         socket = new WebSocket(
           `${websocketURI()}/api/agent-invocation/${socketId}`
         );
-        socket.supportsAgentStreaming = false;
+        socket.streamedReplyId = null;
+        socket.finalReplyId = null;
 
         onAbortStream = () => {
           setAgentSessionActive(false);

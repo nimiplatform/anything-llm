@@ -1,3 +1,4 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE, AUTH_TIMESTAMP, fullApiUrl } from "@/utils/constants";
 import { baseHeaders, safeJsonParse } from "@/utils/request";
 import DataConnector from "./dataConnector";
@@ -14,7 +15,7 @@ const System = {
     deploymentVersion: "anythingllm_deployment_version",
   },
   ping: async function () {
-    return await fetch(`${API_BASE}/ping`)
+    return await workspaceFetch(`${API_BASE}/ping`)
       .then((res) => res.json())
       .then((res) => res?.online || false)
       .catch(() => false);
@@ -22,7 +23,7 @@ const System = {
   totalIndexes: async function (slug = null) {
     const url = new URL(`${fullApiUrl()}/system/system-vectors`);
     if (!!slug) url.searchParams.append("slug", encodeURIComponent(slug));
-    return await fetch(url.toString(), {
+    return await workspaceFetch(url.toString(), {
       headers: baseHeaders(),
     })
       .then((res) => {
@@ -38,7 +39,7 @@ const System = {
    * @returns {Promise<boolean>}
    */
   isOnboardingComplete: async function () {
-    return await fetch(`${API_BASE}/onboarding`)
+    return await workspaceFetch(`${API_BASE}/onboarding`)
       .then((res) => {
         if (!res.ok) throw new Error("Could not find onboarding information.");
         return res.json();
@@ -51,7 +52,7 @@ const System = {
    * @returns {Promise<boolean>}
    */
   markOnboardingComplete: async function () {
-    return await fetch(`${API_BASE}/onboarding`, {
+    return await workspaceFetch(`${API_BASE}/onboarding`, {
       method: "POST",
       headers: baseHeaders(),
     })
@@ -59,7 +60,7 @@ const System = {
       .catch(() => false);
   },
   keys: async function () {
-    return await fetch(`${API_BASE}/setup-complete`)
+    return await workspaceFetch(`${API_BASE}/setup-complete`)
       .then((res) => {
         if (!res.ok) throw new Error("Could not find setup information.");
         return res.json();
@@ -84,7 +85,7 @@ const System = {
     }
     const qs = params.toString();
     const url = `${API_BASE}/system/local-files${qs ? `?${qs}` : ""}`;
-    return await fetch(url, { headers: baseHeaders() })
+    return await workspaceFetch(url, { headers: baseHeaders() })
       .then((res) => {
         if (!res.ok) throw new Error("Could not fetch local files.");
         return res.json();
@@ -93,7 +94,7 @@ const System = {
       .catch(() => null);
   },
   searchLocalFiles: async function (query = "") {
-    return await fetch(
+    return await workspaceFetch(
       `${API_BASE}/system/local-files/search?q=${encodeURIComponent(query)}`,
       { headers: baseHeaders() }
     )
@@ -105,7 +106,7 @@ const System = {
       .catch(() => []);
   },
   getDocumentsByDocPaths: async function (docpaths = []) {
-    return await fetch(`${API_BASE}/system/local-files/by-docpaths`, {
+    return await workspaceFetch(`${API_BASE}/system/local-files/by-docpaths`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ docpaths }),
@@ -125,7 +126,7 @@ const System = {
   },
 
   checkAuth: async function (currentToken = null) {
-    const valid = await fetch(`${API_BASE}/system/check-token`, {
+    const valid = await workspaceFetch(`${API_BASE}/system/check-token`, {
       headers: baseHeaders(currentToken),
     })
       .then((res) => res.ok)
@@ -135,7 +136,7 @@ const System = {
     return valid;
   },
   requestToken: async function (body) {
-    return await fetch(`${API_BASE}/request-token`, {
+    return await workspaceFetch(`${API_BASE}/request-token`, {
       method: "POST",
       body: JSON.stringify({ ...body }),
     })
@@ -153,7 +154,7 @@ const System = {
    * @returns {Promise<{success: boolean, user: Object | null, message: string | null}>}
    */
   refreshUser: () => {
-    return fetch(`${API_BASE}/system/refresh-user`, {
+    return workspaceFetch(`${API_BASE}/system/refresh-user`, {
       headers: baseHeaders(),
     })
       .then((res) => {
@@ -165,7 +166,7 @@ const System = {
       });
   },
   recoverAccount: async function (username, recoveryCodes) {
-    return await fetch(`${API_BASE}/system/recover-account`, {
+    return await workspaceFetch(`${API_BASE}/system/recover-account`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ username, recoveryCodes }),
@@ -183,7 +184,7 @@ const System = {
       });
   },
   resetPassword: async function (token, newPassword, confirmPassword) {
-    return await fetch(`${API_BASE}/system/reset-password`, {
+    return await workspaceFetch(`${API_BASE}/system/reset-password`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ token, newPassword, confirmPassword }),
@@ -202,14 +203,14 @@ const System = {
   },
 
   checkDocumentProcessorOnline: async () => {
-    return await fetch(`${API_BASE}/system/document-processing-status`, {
+    return await workspaceFetch(`${API_BASE}/system/document-processing-status`, {
       headers: baseHeaders(),
     })
       .then((res) => res.ok)
       .catch(() => false);
   },
   acceptedDocumentTypes: async () => {
-    return await fetch(`${API_BASE}/system/accepted-document-types`, {
+    return await workspaceFetch(`${API_BASE}/system/accepted-document-types`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -217,7 +218,7 @@ const System = {
       .catch(() => null);
   },
   updateSystem: async (data) => {
-    return await fetch(`${API_BASE}/system/update-env`, {
+    return await workspaceFetch(`${API_BASE}/system/update-env`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -229,7 +230,7 @@ const System = {
       });
   },
   updateSystemPassword: async (data) => {
-    return await fetch(`${API_BASE}/system/update-password`, {
+    return await workspaceFetch(`${API_BASE}/system/update-password`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -241,7 +242,7 @@ const System = {
       });
   },
   setupMultiUser: async (data) => {
-    return await fetch(`${API_BASE}/system/enable-multi-user`, {
+    return await workspaceFetch(`${API_BASE}/system/enable-multi-user`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -253,7 +254,7 @@ const System = {
       });
   },
   isMultiUserMode: async () => {
-    return await fetch(`${API_BASE}/system/multi-user-mode`, {
+    return await workspaceFetch(`${API_BASE}/system/multi-user-mode`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -265,7 +266,7 @@ const System = {
       });
   },
   deleteDocument: async (name) => {
-    return await fetch(`${API_BASE}/system/remove-document`, {
+    return await workspaceFetch(`${API_BASE}/system/remove-document`, {
       method: "DELETE",
       headers: baseHeaders(),
       body: JSON.stringify({ name }),
@@ -277,7 +278,7 @@ const System = {
       });
   },
   deleteDocuments: async (names = []) => {
-    return await fetch(`${API_BASE}/system/remove-documents`, {
+    return await workspaceFetch(`${API_BASE}/system/remove-documents`, {
       method: "DELETE",
       headers: baseHeaders(),
       body: JSON.stringify({ names }),
@@ -289,7 +290,7 @@ const System = {
       });
   },
   deleteFolder: async (name) => {
-    return await fetch(`${API_BASE}/system/remove-folder`, {
+    return await workspaceFetch(`${API_BASE}/system/remove-folder`, {
       method: "DELETE",
       headers: baseHeaders(),
       body: JSON.stringify({ name }),
@@ -301,7 +302,7 @@ const System = {
       });
   },
   uploadPfp: async function (formData) {
-    return await fetch(`${API_BASE}/system/upload-pfp`, {
+    return await workspaceFetch(`${API_BASE}/system/upload-pfp`, {
       method: "POST",
       body: formData,
       headers: baseHeaders(),
@@ -316,7 +317,7 @@ const System = {
       });
   },
   uploadLogo: async function (formData) {
-    return await fetch(`${API_BASE}/system/upload-logo`, {
+    return await workspaceFetch(`${API_BASE}/system/upload-logo`, {
       method: "POST",
       body: formData,
       headers: baseHeaders(),
@@ -339,7 +340,7 @@ const System = {
     if (!!data && Date.now() - lastFetched < 3_600_000)
       return { footerData: data, error: null };
 
-    const { footerData, error } = await fetch(
+    const { footerData, error } = await workspaceFetch(
       `${API_BASE}/system/footer-data`,
       {
         method: "GET",
@@ -371,7 +372,7 @@ const System = {
     if (!!email && Date.now() - lastFetched < 3_600_000)
       return { email: email, error: null };
 
-    const { supportEmail, error } = await fetch(
+    const { supportEmail, error } = await workspaceFetch(
       `${API_BASE}/system/support-email`,
       {
         method: "GET",
@@ -402,7 +403,7 @@ const System = {
     if (!!appName && Date.now() - lastFetched < 3_600_000)
       return { appName: appName, error: null };
 
-    const { customAppName, error } = await fetch(
+    const { customAppName, error } = await workspaceFetch(
       `${API_BASE}/system/custom-app-name`,
       {
         method: "GET",
@@ -432,7 +433,7 @@ const System = {
    * @returns {Promise<{defaultSystemPrompt: string, saneDefaultSystemPrompt: string}>}
    */
   fetchDefaultSystemPrompt: async function () {
-    return await fetch(`${API_BASE}/system/default-system-prompt`, {
+    return await workspaceFetch(`${API_BASE}/system/default-system-prompt`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -448,7 +449,7 @@ const System = {
   },
   updateDefaultSystemPrompt: async function (defaultSystemPrompt) {
     try {
-      const res = await fetch(`${API_BASE}/system/default-system-prompt`, {
+      const res = await workspaceFetch(`${API_BASE}/system/default-system-prompt`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({ defaultSystemPrompt }),
@@ -467,7 +468,7 @@ const System = {
       document.documentElement.getAttribute("data-theme") || "dark"
     );
 
-    return await fetch(url, {
+    return await workspaceFetch(url, {
       method: "GET",
       cache: "no-cache",
     })
@@ -486,7 +487,7 @@ const System = {
       });
   },
   fetchPfp: async function (id) {
-    return await fetch(`${API_BASE}/system/pfp/${id}`, {
+    return await workspaceFetch(`${API_BASE}/system/pfp/${id}`, {
       method: "GET",
       cache: "no-cache",
       headers: baseHeaders(),
@@ -501,7 +502,7 @@ const System = {
       });
   },
   removePfp: async function () {
-    return await fetch(`${API_BASE}/system/remove-pfp`, {
+    return await workspaceFetch(`${API_BASE}/system/remove-pfp`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -516,7 +517,7 @@ const System = {
   },
 
   isDefaultLogo: async function () {
-    return await fetch(`${API_BASE}/system/is-default-logo`, {
+    return await workspaceFetch(`${API_BASE}/system/is-default-logo`, {
       method: "GET",
       cache: "no-cache",
     })
@@ -531,7 +532,7 @@ const System = {
       });
   },
   removeCustomLogo: async function () {
-    return await fetch(`${API_BASE}/system/remove-logo`, {
+    return await workspaceFetch(`${API_BASE}/system/remove-logo`, {
       headers: baseHeaders(),
     })
       .then((res) => {
@@ -544,7 +545,7 @@ const System = {
       });
   },
   getApiKeys: async function () {
-    return fetch(`${API_BASE}/system/api-keys`, {
+    return workspaceFetch(`${API_BASE}/system/api-keys`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -560,7 +561,7 @@ const System = {
       });
   },
   generateApiKey: async function (data = {}) {
-    return fetch(`${API_BASE}/system/generate-api-key`, {
+    return workspaceFetch(`${API_BASE}/system/generate-api-key`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -577,7 +578,7 @@ const System = {
       });
   },
   deleteApiKey: async function (apiKeyId = "") {
-    return fetch(`${API_BASE}/system/api-key/${apiKeyId}`, {
+    return workspaceFetch(`${API_BASE}/system/api-key/${apiKeyId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -601,7 +602,7 @@ const System = {
       }, timeout);
     }
 
-    return fetch(`${API_BASE}/system/custom-models`, {
+    return workspaceFetch(`${API_BASE}/system/custom-models`, {
       method: "POST",
       headers: baseHeaders(),
       signal: controller.signal,
@@ -624,7 +625,7 @@ const System = {
       });
   },
   chats: async (offset = 0) => {
-    return await fetch(`${API_BASE}/system/workspace-chats`, {
+    return await workspaceFetch(`${API_BASE}/system/workspace-chats`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ offset }),
@@ -636,7 +637,7 @@ const System = {
       });
   },
   eventLogs: async (offset = 0) => {
-    return await fetch(`${API_BASE}/system/event-logs`, {
+    return await workspaceFetch(`${API_BASE}/system/event-logs`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ offset }),
@@ -648,7 +649,7 @@ const System = {
       });
   },
   clearEventLogs: async () => {
-    return await fetch(`${API_BASE}/system/event-logs`, {
+    return await workspaceFetch(`${API_BASE}/system/event-logs`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -659,7 +660,7 @@ const System = {
       });
   },
   deleteChat: async (chatId) => {
-    return await fetch(`${API_BASE}/system/workspace-chats/${chatId}`, {
+    return await workspaceFetch(`${API_BASE}/system/workspace-chats/${chatId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -673,7 +674,7 @@ const System = {
     const url = new URL(`${fullApiUrl()}/system/export-chats`);
     url.searchParams.append("type", encodeURIComponent(type));
     url.searchParams.append("chatType", encodeURIComponent(chatType));
-    return await fetch(url, {
+    return await workspaceFetch(url, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -687,7 +688,7 @@ const System = {
       });
   },
   updateUser: async (data) => {
-    return await fetch(`${API_BASE}/system/user`, {
+    return await workspaceFetch(`${API_BASE}/system/user`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -701,7 +702,7 @@ const System = {
   dataConnectors: DataConnector,
 
   getSlashCommandPresets: async function () {
-    return await fetch(`${API_BASE}/system/slash-command-presets`, {
+    return await workspaceFetch(`${API_BASE}/system/slash-command-presets`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -717,7 +718,7 @@ const System = {
   },
 
   createSlashCommandPreset: async function (presetData) {
-    return await fetch(`${API_BASE}/system/slash-command-presets`, {
+    return await workspaceFetch(`${API_BASE}/system/slash-command-presets`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(presetData),
@@ -738,7 +739,7 @@ const System = {
   },
 
   updateSlashCommandPreset: async function (presetId, presetData) {
-    return await fetch(`${API_BASE}/system/slash-command-presets/${presetId}`, {
+    return await workspaceFetch(`${API_BASE}/system/slash-command-presets/${presetId}`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(presetData),
@@ -759,7 +760,7 @@ const System = {
   },
 
   deleteSlashCommandPreset: async function (presetId) {
-    return await fetch(`${API_BASE}/system/slash-command-presets/${presetId}`, {
+    return await workspaceFetch(`${API_BASE}/system/slash-command-presets/${presetId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -809,7 +810,7 @@ const System = {
    * @returns {Promise<{valid: boolean, user: import("@prisma/client").users | null, token: string | null, message: string | null}>}
    */
   simpleSSOLogin: async function (publicToken) {
-    return fetch(`${API_BASE}/request-token/sso/simple?token=${publicToken}`, {
+    return workspaceFetch(`${API_BASE}/request-token/sso/simple?token=${publicToken}`, {
       method: "GET",
     })
       .then(async (res) => {
@@ -837,7 +838,7 @@ const System = {
       : { version: null, lastFetched: 0 };
 
     if (!!version && Date.now() - lastFetched < 3_600_000) return version;
-    const newVersion = await fetch(`${API_BASE}/utils/metrics`, {
+    const newVersion = await workspaceFetch(`${API_BASE}/utils/metrics`, {
       method: "GET",
       cache: "no-cache",
     })
@@ -863,7 +864,7 @@ const System = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   validateSQLConnection: async function (engine, connectionString) {
-    return fetch(`${API_BASE}/system/validate-sql-connection`, {
+    return workspaceFetch(`${API_BASE}/system/validate-sql-connection`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ engine, connectionString }),
@@ -881,7 +882,7 @@ const System = {
    * @returns {Promise<boolean>}
    */
   isFileSystemAgentAvailable: async function () {
-    return fetch(`${API_BASE}/agent-skills/filesystem-agent/is-available`, {
+    return workspaceFetch(`${API_BASE}/agent-skills/filesystem-agent/is-available`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -895,7 +896,7 @@ const System = {
    * @returns {Promise<boolean>}
    */
   isCreateFilesAgentAvailable: async function () {
-    return fetch(`${API_BASE}/agent-skills/create-files-agent/is-available`, {
+    return workspaceFetch(`${API_BASE}/agent-skills/create-files-agent/is-available`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -910,7 +911,7 @@ const System = {
    * @returns {Promise<boolean>}
    */
   isImageGenerationAvailable: async function () {
-    return fetch(`${API_BASE}/agent-skills/image-generation/is-available`, {
+    return workspaceFetch(`${API_BASE}/agent-skills/image-generation/is-available`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -924,7 +925,7 @@ const System = {
    * @returns {Promise<boolean>}
    */
   isCustomSkillsAndMcpAvailable: async function () {
-    return fetch(
+    return workspaceFetch(
       `${API_BASE}/agent-skills/custom-skills-and-mcp/is-available`,
       {
         method: "GET",
@@ -946,7 +947,7 @@ const System = {
   transcribeAudio: async function (audioBlob, filename = "audio.webm") {
     const formData = new FormData();
     formData.append("audio", audioBlob, filename);
-    return fetch(`${API_BASE}/system/transcribe-audio`, {
+    return workspaceFetch(`${API_BASE}/system/transcribe-audio`, {
       method: "POST",
       headers: baseHeaders(),
       body: formData,

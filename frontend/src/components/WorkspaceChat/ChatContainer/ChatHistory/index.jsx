@@ -276,6 +276,7 @@ function buildMessages({
         : ToolApprovalRequest;
       acc.push(
         <ApprovalCard
+          allowRemembered={props.allowRemembered}
           key={`tool-approval-${props.requestId}`}
           requestId={props.requestId}
           skillName={props.skillName}

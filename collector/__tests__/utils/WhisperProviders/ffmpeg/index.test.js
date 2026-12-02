@@ -49,15 +49,11 @@ describeRunner("FFMPEGWrapper", () => {
   it("should convert audio file to wav format", async () => {
     if (!fs.existsSync(testDir)) fs.mkdirSync(testDir, { recursive: true });
 
-    const sampleUrl =
-      "https://github.com/ringcentral/ringcentral-api-docs/blob/main/resources/sample1.wav?raw=true";
-
-    const response = await fetch(sampleUrl);
-    if (!response.ok)
-      throw new Error(`Failed to download sample file: ${response.statusText}`);
-
-    const buffer = await response.arrayBuffer();
-    fs.writeFileSync(inputPath, Buffer.from(buffer));
+    const sample = spawnSync(await ffmpeg.ffmpegPath(), [
+      "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.2",
+      "-ar", "44100", "-ac", "2", inputPath,
+    ], { encoding: "utf8" });
+    if (sample.status !== 0) throw new Error(sample.stderr || "Could not create the audio fixture");
 
     const result = await ffmpeg.convertAudioToWav(inputPath, outputPath);
 

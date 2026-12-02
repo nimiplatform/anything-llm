@@ -600,7 +600,8 @@ describe("messageArrayCompressor", () => {
     const messages = buildMessages(rawHistory, content);
     const llm = {
       model: "gpt-4o",
-      promptWindowLimit: () => 4000,
+      // The text alone fills the input budget, regardless of the tokenizer version.
+      promptWindowLimit: () => tm.countFromString(content[0].text) + 600,
       limits: { history: 400, system: 10_000, user: 10_000 },
     };
 

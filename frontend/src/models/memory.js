@@ -1,3 +1,4 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -20,7 +21,7 @@ const Memory = {
    * @returns {Promise<{global: Memory[], workspace: Memory[]}>}
    */
   forWorkspace: async function (slug) {
-    return await fetch(`${API_BASE}/workspaces/${slug}/memories`, {
+    return await workspaceFetch(`${API_BASE}/workspaces/${slug}/memories`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -36,7 +37,7 @@ const Memory = {
    * @returns {Promise<{memory: Memory|null, error?: string}>}
    */
   create: async function (slug, { content, scope = "workspace" }) {
-    return await fetch(`${API_BASE}/workspaces/${slug}/memories`, {
+    return await workspaceFetch(`${API_BASE}/workspaces/${slug}/memories`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ content, scope }),
@@ -52,7 +53,7 @@ const Memory = {
    * @returns {Promise<{memory: Memory|null, error?: string}>}
    */
   update: async function (memoryId, { content }) {
-    return await fetch(`${API_BASE}/memories/${memoryId}`, {
+    return await workspaceFetch(`${API_BASE}/memories/${memoryId}`, {
       method: "PUT",
       headers: baseHeaders(),
       body: JSON.stringify({ content }),
@@ -67,7 +68,7 @@ const Memory = {
    * @returns {Promise<{success: boolean, error?: string}>}
    */
   delete: async function (memoryId) {
-    return await fetch(`${API_BASE}/memories/${memoryId}`, {
+    return await workspaceFetch(`${API_BASE}/memories/${memoryId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -81,7 +82,7 @@ const Memory = {
    * @returns {Promise<{memory: Memory|null, error?: string}>}
    */
   promoteToGlobal: async function (memoryId) {
-    return await fetch(`${API_BASE}/memories/${memoryId}/promote`, {
+    return await workspaceFetch(`${API_BASE}/memories/${memoryId}/promote`, {
       method: "POST",
       headers: baseHeaders(),
     })
@@ -96,7 +97,7 @@ const Memory = {
    * @returns {Promise<{memory: Memory|null, error?: string}>}
    */
   demoteToWorkspace: async function (memoryId, slug) {
-    return await fetch(`${API_BASE}/memories/${memoryId}/demote/${slug}`, {
+    return await workspaceFetch(`${API_BASE}/memories/${memoryId}/demote/${slug}`, {
       method: "POST",
       headers: baseHeaders(),
     })

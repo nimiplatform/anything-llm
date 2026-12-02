@@ -36,7 +36,8 @@ async function convertAudioToWav(filename) {
     };
   }
 
-  const wavFilename = `${path.parse(filename).name}.wav`;
+  const { name, ext } = path.parse(filename);
+  const wavFilename = ext.toLowerCase() === ".wav" ? `${name}.converted.wav` : `${name}.wav`;
   const outputPath = path.resolve(WATCH_DIRECTORY, wavFilename);
 
   try {

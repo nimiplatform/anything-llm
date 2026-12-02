@@ -1,8 +1,9 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 
 const Invite = {
   checkInvite: async (inviteCode) => {
-    return await fetch(`${API_BASE}/invite/${inviteCode}`, {
+    return await workspaceFetch(`${API_BASE}/invite/${inviteCode}`, {
       method: "GET",
     })
       .then((res) => res.json())
@@ -12,7 +13,7 @@ const Invite = {
       });
   },
   acceptInvite: async (inviteCode, newUserInfo = {}) => {
-    return await fetch(`${API_BASE}/invite/${inviteCode}`, {
+    return await workspaceFetch(`${API_BASE}/invite/${inviteCode}`, {
       method: "POST",
       body: JSON.stringify(newUserInfo),
     })

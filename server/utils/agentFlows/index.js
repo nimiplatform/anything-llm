@@ -243,6 +243,7 @@ class AgentFlows {
         setup: (aibitat) => {
           aibitat.function({
             name: toolName,
+            isWorkspaceExtension: true,
             description:
               flow.config.description || `Execute agent flow: ${flow.name}`,
             parameters: {

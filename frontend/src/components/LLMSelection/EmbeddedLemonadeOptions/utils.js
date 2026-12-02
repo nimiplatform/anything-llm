@@ -1,3 +1,4 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders, safeJsonParse } from "@/utils/request";
 
@@ -10,7 +11,7 @@ const EmbeddedLemonadeUtils = {
    * @returns {Promise<{state: 'idle'|'installing'|'starting'|'ready'|'error', message: string|null, progress: number|null}|null>}
    */
   status: async function () {
-    return await fetch(`${API_BASE}/utils/embedded-lemonade/status`, {
+    return await workspaceFetch(`${API_BASE}/utils/embedded-lemonade/status`, {
       headers: baseHeaders(),
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -22,7 +23,7 @@ const EmbeddedLemonadeUtils = {
    * @returns {Promise<{ramGb?: number, vramGb?: number, recommendations: Array<{category: string, label: string, description: string, model: object}>}>}
    */
   recommendations: async function () {
-    return await fetch(`${API_BASE}/utils/embedded-lemonade/recommendations`, {
+    return await workspaceFetch(`${API_BASE}/utils/embedded-lemonade/recommendations`, {
       headers: baseHeaders(),
     })
       .then((res) => (res.ok ? res.json() : { recommendations: [] }))
@@ -37,7 +38,7 @@ const EmbeddedLemonadeUtils = {
    */
   downloadModel: async function (modelName, progressCallback = () => {}) {
     try {
-      const response = await fetch(
+      const response = await workspaceFetch(
         `${API_BASE}/utils/embedded-lemonade/download-model`,
         {
           method: "POST",
@@ -93,7 +94,7 @@ const EmbeddedLemonadeUtils = {
    * @returns {Promise<boolean>}
    */
   cancelDownload: async function () {
-    return await fetch(`${API_BASE}/utils/embedded-lemonade/download-model`, {
+    return await workspaceFetch(`${API_BASE}/utils/embedded-lemonade/download-model`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -106,7 +107,7 @@ const EmbeddedLemonadeUtils = {
    * @returns {Promise<{success: boolean, error: string|null}>}
    */
   removeModel: async function (modelName) {
-    return await fetch(`${API_BASE}/utils/embedded-lemonade/remove-model`, {
+    return await workspaceFetch(`${API_BASE}/utils/embedded-lemonade/remove-model`, {
       method: "DELETE",
       headers: baseHeaders(),
       body: JSON.stringify({ modelName }),

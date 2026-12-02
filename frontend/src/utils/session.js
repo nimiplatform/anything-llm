@@ -1,9 +1,10 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "./constants";
 import { baseHeaders } from "./request";
 
 // Checks current localstorage and validates the session based on that.
 export default async function validateSessionTokenForUser() {
-  const isValidSession = await fetch(`${API_BASE}/system/check-token`, {
+  const isValidSession = await workspaceFetch(`${API_BASE}/system/check-token`, {
     method: "GET",
     cache: "default",
     headers: baseHeaders(),

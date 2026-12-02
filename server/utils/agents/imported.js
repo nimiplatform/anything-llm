@@ -238,6 +238,7 @@ class ImportedPlugin {
             additionalProperties: false,
           },
           ...customFunctions,
+          isWorkspaceExtension: true,
 
           // Add the requestToolApproval function to the plugin
           // but do not allow the skill's own handler.js exports to override it.

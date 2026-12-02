@@ -14,6 +14,19 @@ const path = require("path");
  * @typedef {import('@lancedb/lancedb').Connection} LanceClient
  */
 
+// LanceDB keeps one embedding space per workspace. Check the persisted rows
+// before appending or searching, including legacy indexes without a space ID.
+async function requireEmbeddingSpace(table, spaceId) {
+  if (!spaceId) throw new Error("The Runtime did not return an embedding space.");
+  const schema = await table.schema();
+  const escaped = spaceId.replaceAll("'", "''");
+  if (!schema.fields.some(field => field.name === "nimiSpaceId") ||
+      await table.countRows("nimiSpaceId IS NULL OR nimiSpaceId <> '" + escaped + "'")) {
+    throw new Error("This workspace uses another embedding space. Reindex its documents before searching.");
+  }
+  return "nimiSpaceId = '" + escaped + "'";
+}
+
 class LanceDb extends VectorDatabase {
   /** @type {import('@lancedb/lancedb').Connection|null} */
   static #connection = null;
@@ -26,7 +39,8 @@ class LanceDb extends VectorDatabase {
     const basePath = !!process.env.STORAGE_DIR
       ? process.env.STORAGE_DIR
       : path.resolve(__dirname, "../../../storage");
-    return path.resolve(basePath, "lancedb");
+    return process.env.ANYTHINGLLM_NIMI_WORKER === "1"
+      ? process.env.ANYTHINGLLM_VECTOR_DIRECTORY : path.resolve(basePath, "lancedb");
   }
 
   get name() {
@@ -101,6 +115,7 @@ class LanceDb extends VectorDatabase {
     namespace,
     query,
     queryVector,
+    spaceId,
     topN = 4,
     similarityThreshold = 0.25,
     filterIdentifiers = [],
@@ -131,8 +146,9 @@ class LanceDb extends VectorDatabase {
       50,
       Math.max(10, topN, Math.ceil(totalEmbeddings * 0.1))
     );
-    const vectorSearchResults = await collection
-      .vectorSearch(queryVector)
+    const search = collection.vectorSearch(queryVector);
+    if (spaceId) search.where(await requireEmbeddingSpace(collection, spaceId));
+    const vectorSearchResults = await search
       .distanceType("cosine")
       .limit(searchLimit)
       .toArray();
@@ -158,7 +174,7 @@ class LanceDb extends VectorDatabase {
         rerankResults.forEach((item) => {
           const { vector: _, ...rest } = item;
           const score =
-            item?.rerank_score || this.distanceToSimilarity(item._distance);
+            item?.rerank_score ?? this.distanceToSimilarity(item._distance);
 
           result.contextTexts.push(rest.text);
           result.sourceDocuments.push({
@@ -171,6 +187,7 @@ class LanceDb extends VectorDatabase {
       .catch((e) => {
         this.logger(e);
         this.logger("rerankedSimilarityResponse", e.message);
+        if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") throw e;
       });
 
     return result;
@@ -191,6 +208,7 @@ class LanceDb extends VectorDatabase {
     client,
     namespace,
     queryVector,
+    spaceId,
     similarityThreshold = 0.25,
     topN = 4,
     filterIdentifiers = [],
@@ -202,8 +220,9 @@ class LanceDb extends VectorDatabase {
       scores: [],
     };
 
-    const response = await collection
-      .vectorSearch(queryVector)
+    const search = collection.vectorSearch(queryVector);
+    if (spaceId) search.where(await requireEmbeddingSpace(collection, spaceId));
+    const response = await search
       .distanceType("cosine")
       .limit(topN)
       .toArray();
@@ -262,6 +281,7 @@ class LanceDb extends VectorDatabase {
     const hasNamespace = await this.hasNamespace(namespace);
     if (hasNamespace) {
       const collection = await client.openTable(namespace);
+      if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") await requireEmbeddingSpace(collection, data[0].nimiSpaceId);
       await collection.add(data);
       return true;
     }
@@ -333,7 +353,7 @@ class LanceDb extends VectorDatabase {
       if (!pageContent || pageContent.length == 0) return false;
 
       this.logger("Adding new vectorized document into namespace", namespace);
-      if (!skipCache) {
+      if (!skipCache && process.env.ANYTHINGLLM_NIMI_WORKER !== "1") {
         const cacheResult = await cachedVectorInformation(fullFilePath);
         if (cacheResult.exists) {
           const { client } = await this.connect();
@@ -397,6 +417,7 @@ class LanceDb extends VectorDatabase {
           vectors.push(vectorRecord);
           submissions.push({
             ...vectorRecord.metadata,
+            ...(EmbedderEngine.spaceId ? { nimiSpaceId: EmbedderEngine.spaceId } : {}),
             id: vectorRecord.id,
             vector: vectorRecord.values,
           });
@@ -415,7 +436,7 @@ class LanceDb extends VectorDatabase {
         this.logger("Inserting vectorized chunks into LanceDB collection.");
         const { client } = await this.connect();
         await this.updateOrCreateCollection(client, submissions, namespace);
-        await storeVectorResult(chunks, fullFilePath);
+        if (process.env.ANYTHINGLLM_NIMI_WORKER !== "1") await storeVectorResult(chunks, fullFilePath);
       }
 
       await DocumentVectors.bulkInsert(documentVectors);
@@ -454,6 +475,7 @@ class LanceDb extends VectorDatabase {
           namespace,
           query: input,
           queryVector,
+          spaceId: LLMConnector.embedder?.spaceId,
           similarityThreshold,
           topN,
           filterIdentifiers,
@@ -462,6 +484,7 @@ class LanceDb extends VectorDatabase {
           client,
           namespace,
           queryVector,
+          spaceId: LLMConnector.embedder?.spaceId,
           similarityThreshold,
           topN,
           filterIdentifiers,

@@ -10,6 +10,7 @@ export default function ToolApprovalRequest({
   payload = {},
   description = null,
   timeoutMs = null,
+  allowRemembered = true,
   websocket,
   onResponse,
 }) {
@@ -39,7 +40,7 @@ export default function ToolApprovalRequest({
     setApproved(isApproved);
 
     // If user approved and checked "Always allow", add to whitelist
-    if (isApproved && alwaysAllow) {
+    if (isApproved && allowRemembered && alwaysAllow) {
       await AgentSkillWhitelist.addToWhitelist(skillName);
     }
 
@@ -83,6 +84,7 @@ export default function ToolApprovalRequest({
               <ToolApprovalResponseOption
                 approved={approved}
                 skillName={skillName}
+                allowRemembered={allowRemembered}
                 alwaysAllow={alwaysAllow}
                 setAlwaysAllow={setAlwaysAllow}
                 onApprove={() => handleResponse(true)}
@@ -164,6 +166,7 @@ function ToolApprovalResponseOption({
   approved,
   skillName,
   alwaysAllow,
+  allowRemembered,
   setAlwaysAllow,
   onApprove,
   onReject,
@@ -189,7 +192,7 @@ function ToolApprovalResponseOption({
           {t("chat_window.agent_invocation.reject")}
         </button>
       </div>
-      <label className="flex items-center gap-2 cursor-pointer text-white/60 light:text-slate-600 text-xs hover:text-white/80 light:hover:text-slate-800 transition-colors">
+      {allowRemembered && <label className="flex items-center gap-2 cursor-pointer text-white/60 light:text-slate-600 text-xs hover:text-white/80 light:hover:text-slate-800 transition-colors">
         <input
           type="checkbox"
           checked={alwaysAllow}
@@ -199,7 +202,7 @@ function ToolApprovalResponseOption({
         <span>
           {t("chat_window.agent_invocation.always_allow", { skillName })}
         </span>
-      </label>
+      </label>}
     </div>
   );
 }

@@ -22,6 +22,7 @@ process.on("SIGTERM", async () => {
 
 process.on("message", async (payload) => {
   const { jobId, runId: payloadRunId } = payload;
+  if (!jobId || !payloadRunId) return;
   runId = payloadRunId;
   let timeoutId = null;
   let errorMessage = null;
@@ -32,7 +33,6 @@ process.on("message", async (payload) => {
   // start, then runs to a terminal state. If the job has been deleted between
   // enqueue and now, fail the row.
   try {
-    if (!jobId || !runId) return;
 
     const job = await ScheduledJob.get({ id: Number(jobId) });
     if (!job) {
@@ -72,6 +72,9 @@ process.on("message", async (payload) => {
       handler,
       toolOverrides,
     });
+
+    // Unattended jobs cannot authorize an external workspace tool invocation.
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') agentHandler.aibitat.confirmWorkspaceTool = undefined;
 
     // Auto-approve all tool invocations when running a scheduled job
     agentHandler.aibitat.requestToolApproval = async () => {

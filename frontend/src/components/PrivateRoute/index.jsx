@@ -25,7 +25,7 @@ function useIsAuthenticated() {
       setMultiUserMode(!!MultiUserMode);
 
       // Check for the onboarding redirect condition
-      if (onboardingComplete === false) {
+      if (!import.meta.env.VITE_NIMI_PERSONAL_APP && onboardingComplete === false) {
         setShouldRedirectToOnboarding(true);
         setIsAuthed(true);
         return;

@@ -1,9 +1,10 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
 const BrowserExtensionApiKey = {
   getAll: async () => {
-    return await fetch(`${API_BASE}/browser-extension/api-keys`, {
+    return await workspaceFetch(`${API_BASE}/browser-extension/api-keys`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -15,7 +16,7 @@ const BrowserExtensionApiKey = {
   },
 
   generateKey: async () => {
-    return await fetch(`${API_BASE}/browser-extension/api-keys/new`, {
+    return await workspaceFetch(`${API_BASE}/browser-extension/api-keys/new`, {
       method: "POST",
       headers: baseHeaders(),
     })
@@ -27,7 +28,7 @@ const BrowserExtensionApiKey = {
   },
 
   revoke: async (id) => {
-    return await fetch(`${API_BASE}/browser-extension/api-keys/${id}`, {
+    return await workspaceFetch(`${API_BASE}/browser-extension/api-keys/${id}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })

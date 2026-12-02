@@ -10,3 +10,11 @@ aws_cf_deploy_anything_llm.json
 yarn.lock
 *.bak
 .idea
+
+# Local Nimi packages, build evidence and reference apps
+.nimi/local/
+
+/dist/
+/dist-web/
+/dist-electron/
+/dist-electron-package/

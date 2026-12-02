@@ -84,9 +84,11 @@ export default function AgentSkillReranker() {
             type="number"
             name="agentSkillRerankerTopN"
             min={10}
+            max={import.meta.env.VITE_NIMI_PERSONAL_APP ? 64 : undefined}
+            onBlur={() => debouncedUpdateMaxTools.flush()}
             value={maxTools}
             onChange={(e) => {
-              if (e.target.value < 10) return;
+              if (e.target.value < 10 || (import.meta.env.VITE_NIMI_PERSONAL_APP && e.target.value > 64)) return;
               debouncedUpdateMaxTools(e.target.value);
               setMaxTools(parseInt(e.target.value));
             }}

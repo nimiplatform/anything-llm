@@ -1,3 +1,4 @@
+import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -8,7 +9,7 @@ const AgentSkillWhitelist = {
    * @returns {Promise<{success: boolean, error?: string}>}
    */
   addToWhitelist: async function (skillName) {
-    return fetch(`${API_BASE}/agent-skills/whitelist/add`, {
+    return workspaceFetch(`${API_BASE}/agent-skills/whitelist/add`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ skillName }),

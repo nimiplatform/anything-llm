@@ -130,6 +130,13 @@ class BackgroundService {
       workerMessageHandler: this.onWorkerMessageHandler,
       runJobsAs: "process",
     });
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") {
+      const { bindModelWorker } = require("../nimi/model");
+      this.bree.on("worker created", name => {
+        if (name === "extract-memories" || name === "sync-watched-documents" || /^run-scheduled-job-\d+$/.test(name))
+          bindModelWorker(this.bree.workers.get(name));
+      });
+    }
     this.graceful = new Graceful({ brees: [this.bree], logger: this.logger });
     this.graceful.listen();
 

@@ -8,6 +8,7 @@ import ChatHistorySettings from "./ChatHistorySettings";
 import ChatPromptSettings from "./ChatPromptSettings";
 import ChatTemperatureSettings from "./ChatTemperatureSettings";
 import ChatModeSelection from "./ChatModeSelection";
+import NimiModelSettings from '@/components/NimiModelSettings';
 import WorkspaceLLMSelection from "./WorkspaceLLMSelection";
 import ChatQueryRefusalResponse from "./ChatQueryRefusalResponse";
 
@@ -46,7 +47,7 @@ export default function ChatSettings({ workspace }) {
         id="chat-settings-form"
         className="w-full xl:w-1/2 flex flex-col gap-y-[32px]"
       >
-        <WorkspaceLLMSelection settings={settings} workspace={workspace} />
+        {import.meta.env.VITE_NIMI_PERSONAL_APP ? <NimiModelSettings /> : <WorkspaceLLMSelection settings={settings} workspace={workspace} />}
         <ChatModeSelection workspace={workspace} />
         <ChatHistorySettings workspace={workspace} />
         <ChatPromptSettings workspace={workspace} />

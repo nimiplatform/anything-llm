@@ -134,6 +134,7 @@ class AgentHandler {
   }
 
   checkSetup() {
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return;
     switch (this.provider) {
       case "openai":
         if (!process.env.OPEN_AI_KEY)
@@ -328,6 +329,7 @@ class AgentHandler {
    * @returns {string|null} The default model for the provider.
    */
   providerDefault(provider = this.provider) {
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === '1') return 'Nimi';
     switch (provider) {
       case "openai":
         return process.env.OPEN_MODEL_PREF ?? "gpt-5.6-luna";

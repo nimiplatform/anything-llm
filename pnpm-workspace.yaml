@@ -1,0 +1,20 @@
+packages:
+  - '.'
+  - 'frontend'
+  - 'server'
+  - 'collector'
+onlyBuiltDependencies:
+  - esbuild
+  - protobufjs
+  - prisma
+  - '@prisma/client'
+  - '@prisma/engines'
+  - canvas
+  - sharp
+  - puppeteer
+  - '@vscode/ripgrep'
+overrides:
+  '@nimiplatform/app-tools': 'file:./.nimi/local/packages/nimiplatform-app-tools-0.16.0-rc.32.tgz'
+  '@nimiplatform/sdk': 'file:./.nimi/local/packages/nimiplatform-sdk-0.24.0-rc.16.tgz'
+  '@nimiplatform/kit': 'file:./.nimi/local/packages/nimiplatform-kit-0.24.0-rc.28.tgz'
+  '@nimiplatform/kit-protected-local-win32-x64': 'file:./.nimi/local/packages/nimiplatform-kit-protected-local-win32-x64-0.24.0-rc.28.tgz'

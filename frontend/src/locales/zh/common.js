@@ -766,7 +766,7 @@ const TRANSLATIONS = {
         description:
           "实现无限工具和按查询减少高达 80% 的 Token 使用量——AnythingLLM 能够自动选择最合适的技能，以应对每个提示。",
         "max-tools": {
-          title: "麦克斯工具",
+          title: "每次请求最多使用的工具数",
           description:
             "可以选取的工具的最大数量，用于每个查询。我们建议将此值设置为较高的值，以便在处理大型上下文模型时。",
         },
@@ -1340,10 +1340,10 @@ const TRANSLATIONS = {
     use_agent_session_to_use_tools:
       "您可以通过在提示词的开头使用'@agent'来启动与代理的聊天，从而使用聊天工具。",
     agent_invocation: {
-      model_wants_to_call: "该型号希望进行通话。",
+      model_wants_to_call: "代理请求使用工具",
       approve: "批准",
       reject: "拒绝",
-      always_allow: "请务必留出 {{skillName}}",
+      always_allow: "今后始终允许 {{skillName}}",
       tool_call_was_approved: "工具使用申请已获得批准。",
       tool_call_was_rejected: "请求获取工具已被拒绝。",
       clarifying_skip: "让代理人来决定",
