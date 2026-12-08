@@ -139,7 +139,8 @@ class BackgroundService {
           jobName === "extract-memories" ||
           jobName === "sync-watched-documents" ||
           /^run-scheduled-job-\d+$/.test(jobName) ||
-          /^embedding-worker-\d+$/.test(jobName);
+          /^embedding-worker-\d+$/.test(jobName) ||
+          /^handle-telegram-chat-\d+$/.test(jobName);
         if (!trustedJob) return originalCreateWorker(filename, options);
         return withTrustedWorkerNimiEnv(() => originalCreateWorker(filename, options));
       };

@@ -66,14 +66,8 @@ function DesktopWorkspace({ scope, requestWorkspace }) {
   );
 }
 
-function WebWorkspace({ scope }) {
-  const [mountedOnce, setMountedOnce] = useState(Boolean(scope));
-
-  useEffect(() => {
-    if (scope) setMountedOnce(true);
-  }, [scope]);
-
-  if (!mountedOnce && !scope) {
+function WebWorkspace({ viewKey }) {
+  if (!viewKey) {
     return (
       <p role="status" className="anythingllm-status">
         {zh ? "请先通过 Nimi 账号连接你的主电脑工作区…" : "Sign in and connect to your primary PC workspace…"}
@@ -90,7 +84,7 @@ function WebWorkspace({ scope }) {
 
 function AppShellFrame({ carrier, requestWorkspace }) {
   const [scope, setScope] = useState(null);
-  const [viewKey, setViewKey] = useState("initial");
+  const [viewKey, setViewKey] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -99,22 +93,41 @@ function AppShellFrame({ carrier, requestWorkspace }) {
     void waitForNimiShell({ signal: controller.signal })
       .then((shell) => {
         if (controller.signal.aborted) return;
-        const sync = (nextScope, nextViewKey) => {
-          setScope(nextScope ?? null);
-          if (nextViewKey) setViewKey(nextViewKey);
+        const clear = () => {
+          setScope(null);
+          setViewKey(null);
         };
-        sync(shell.scope, shell.scope?.viewKey);
-        const onScopeChange = (event) => {
-          sync(event.detail?.scope ?? shell.scope, event.detail?.viewKey ?? shell.scope?.viewKey);
+        const sync = () => {
+          const snap = shell.snapshot;
+          if (!snap || snap.pendingRevocation || snap.identity.status !== "signed-in") {
+            clear();
+            return;
+          }
+          const nextScope =
+            snap.runtime.status === "connected"
+              ? snap.runtime.scope
+              : carrier === "web"
+                ? snap.webView?.scope ?? null
+                : null;
+          const nextViewKey =
+            carrier === "web"
+              ? snap.webView?.viewKey ?? null
+              : nextScope?.viewKey ?? null;
+          if (!nextViewKey) {
+            clear();
+            return;
+          }
+          setScope(nextScope);
+          setViewKey(nextViewKey);
         };
-        const onStateChange = () => {
-          sync(shell.scope, shell.scope?.viewKey);
-        };
-        shell.addEventListener("nimi:scope-change", onScopeChange);
-        shell.addEventListener("nimi:state-change", onStateChange);
+        sync();
+        shell.addEventListener("nimi:scope-change", sync);
+        shell.addEventListener("nimi:state-change", sync);
+        shell.addEventListener("nimi:revoked", clear);
         cleanup = () => {
-          shell.removeEventListener("nimi:scope-change", onScopeChange);
-          shell.removeEventListener("nimi:state-change", onStateChange);
+          shell.removeEventListener("nimi:scope-change", sync);
+          shell.removeEventListener("nimi:state-change", sync);
+          shell.removeEventListener("nimi:revoked", clear);
         };
       })
       .catch(() => undefined);
@@ -123,7 +136,7 @@ function AppShellFrame({ carrier, requestWorkspace }) {
       controller.abort();
       cleanup?.();
     };
-  }, []);
+  }, [carrier]);
 
   return (
     <div className="anythingllm-shell">
@@ -139,9 +152,9 @@ function AppShellFrame({ carrier, requestWorkspace }) {
       </header>
       <div className="anythingllm-workspace">
         {carrier === "web" ? (
-          <WebWorkspace key={viewKey} scope={scope} />
+          <WebWorkspace key={viewKey ?? "signed-out"} viewKey={viewKey} />
         ) : (
-          <DesktopWorkspace key={viewKey} scope={scope} requestWorkspace={requestWorkspace} />
+          <DesktopWorkspace key={viewKey ?? "signed-out"} scope={scope} requestWorkspace={requestWorkspace} />
         )}
       </div>
     </div>

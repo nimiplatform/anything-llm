@@ -145,6 +145,12 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
     expect(process.env.NIMI_AI_BASE_URL).toBeUndefined();
     expect(process.env.NIMI_AI_API_KEY).toBeUndefined();
     expect(process.env.NIMI_AI_EXTRA).toBeUndefined();
+
+    const workersSource = fs.readFileSync(
+      path.resolve(__dirname, "../../../utils/BackgroundWorkers/index.js"),
+      "utf8"
+    );
+    expect(workersSource).toContain("/^handle-telegram-chat-\\d+$/.test(jobName)");
   });
 
   test("MCP hypervisor strips all NIMI_AI_* environment variables before stdio spawn", async () => {
