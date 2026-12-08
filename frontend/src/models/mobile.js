@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -17,7 +16,7 @@ const MobileConnection = {
    * @returns {Promise<{connectionUrl: string|null}>} The connection info.
    */
   getConnectionInfo: async function () {
-    return await workspaceFetch(`${API_BASE}/mobile/connect-info`, {
+    return await fetch(`${API_BASE}/mobile/connect-info`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -29,7 +28,7 @@ const MobileConnection = {
    * @returns {Promise<MobileDevice[]>} The devices.
    */
   getDevices: async function () {
-    return await workspaceFetch(`${API_BASE}/mobile/devices`, {
+    return await fetch(`${API_BASE}/mobile/devices`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -43,7 +42,7 @@ const MobileConnection = {
    * @returns {Promise<{message: string}>} The deleted device.
    */
   deleteDevice: async function (id) {
-    return await workspaceFetch(`${API_BASE}/mobile/${id}`, {
+    return await fetch(`${API_BASE}/mobile/${id}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -58,7 +57,7 @@ const MobileConnection = {
    * @returns {Promise<{updates: MobileDevice}>} The updated device.
    */
   updateDevice: async function (id, updates = {}) {
-    return await workspaceFetch(`${API_BASE}/mobile/update/${id}`, {
+    return await fetch(`${API_BASE}/mobile/update/${id}`, {
       method: "POST",
       body: JSON.stringify(updates),
       headers: baseHeaders(),
