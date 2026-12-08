@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import {
   createContext,
   useCallback,
@@ -183,7 +182,6 @@ export function EmbeddingProgressProvider({ children }) {
       abortControllersRef.current[slug] = ctrl;
 
       fetchEventSource(`${API_BASE}/workspace/${slug}/embed-progress`, {
-        fetch: workspaceFetch,
         method: "GET",
         headers: baseHeaders(),
         signal: ctrl.signal,

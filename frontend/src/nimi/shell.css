@@ -1,0 +1,90 @@
+.anythingllm-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: #18181b;
+  color: #f4f5f5;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.anythingllm-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.35rem 1rem;
+  background: #202326;
+  color: #f4f5f5;
+  border-bottom: 1px solid #33383c;
+  flex-shrink: 0;
+}
+
+.anythingllm-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-right: auto;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.anythingllm-brand img {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 0.4rem;
+}
+
+.anythingllm-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.anythingllm-workspace {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  container-type: size;
+}
+
+.anythingllm-workspace .h-screen {
+  height: 100cqh;
+}
+
+.anythingllm-workspace .w-screen {
+  width: 100cqw;
+}
+
+.anythingllm-workspace #prompt-input-wrapper form > div > .relative {
+  max-width: 100%;
+}
+
+.anythingllm-status {
+  margin: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.65rem;
+  background: #272b30;
+  color: #f4f5f5;
+  border: 1px solid #3c4248;
+  font-size: 0.88rem;
+}
+
+.anythingllm-status button {
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 800px) {
+  .anythingllm-bar {
+    padding-inline: 0.65rem;
+    gap: 0.5rem;
+  }
+}

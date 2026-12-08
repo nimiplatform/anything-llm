@@ -1,10 +1,9 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
 const AgentPlugins = {
   toggleFeature: async function (hubId, active = false) {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/experimental/agent-plugins/${hubId}/toggle`,
       {
         method: "POST",
@@ -22,7 +21,7 @@ const AgentPlugins = {
       });
   },
   updatePluginConfig: async function (hubId, updates = {}) {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/experimental/agent-plugins/${hubId}/config`,
       {
         method: "POST",
@@ -40,7 +39,7 @@ const AgentPlugins = {
       });
   },
   deletePlugin: async function (hubId) {
-    return await workspaceFetch(`${API_BASE}/experimental/agent-plugins/${hubId}`, {
+    return await fetch(`${API_BASE}/experimental/agent-plugins/${hubId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })

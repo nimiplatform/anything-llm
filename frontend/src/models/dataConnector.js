@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 import showToast from "@/utils/toast";
@@ -6,7 +5,7 @@ import showToast from "@/utils/toast";
 const DataConnector = {
   github: {
     branches: async ({ repo, accessToken }) => {
-      return await workspaceFetch(`${API_BASE}/ext/github/branches`, {
+      return await fetch(`${API_BASE}/ext/github/branches`, {
         method: "POST",
         headers: baseHeaders(),
         cache: "force-cache",
@@ -27,7 +26,7 @@ const DataConnector = {
         });
     },
     collect: async function ({ repo, accessToken, branch, ignorePaths = [] }) {
-      return await workspaceFetch(`${API_BASE}/ext/github/repo`, {
+      return await fetch(`${API_BASE}/ext/github/repo`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({ repo, accessToken, branch, ignorePaths }),
@@ -45,7 +44,7 @@ const DataConnector = {
   },
   gitea: {
     branches: async ({ repo, accessToken }) => {
-      return await workspaceFetch(`${API_BASE}/ext/gitea/branches`, {
+      return await fetch(`${API_BASE}/ext/gitea/branches`, {
         method: "POST",
         headers: baseHeaders(),
         cache: "force-cache",
@@ -66,7 +65,7 @@ const DataConnector = {
         });
     },
     collect: async function ({ repo, accessToken, branch, ignorePaths = [] }) {
-      return await workspaceFetch(`${API_BASE}/ext/gitea/repo`, {
+      return await fetch(`${API_BASE}/ext/gitea/repo`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({ repo, accessToken, branch, ignorePaths }),
@@ -84,7 +83,7 @@ const DataConnector = {
   },
   gitlab: {
     branches: async ({ repo, accessToken }) => {
-      return await workspaceFetch(`${API_BASE}/ext/gitlab/branches`, {
+      return await fetch(`${API_BASE}/ext/gitlab/branches`, {
         method: "POST",
         headers: baseHeaders(),
         cache: "force-cache",
@@ -112,7 +111,7 @@ const DataConnector = {
       fetchIssues = false,
       fetchWikis = false,
     }) {
-      return await workspaceFetch(`${API_BASE}/ext/gitlab/repo`, {
+      return await fetch(`${API_BASE}/ext/gitlab/repo`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({
@@ -137,7 +136,7 @@ const DataConnector = {
   },
   youtube: {
     transcribe: async ({ url }) => {
-      return await workspaceFetch(`${API_BASE}/ext/youtube/transcript`, {
+      return await fetch(`${API_BASE}/ext/youtube/transcript`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({ url }),
@@ -155,7 +154,7 @@ const DataConnector = {
   },
   websiteDepth: {
     scrape: async ({ url, depth, maxLinks }) => {
-      return await workspaceFetch(`${API_BASE}/ext/website-depth`, {
+      return await fetch(`${API_BASE}/ext/website-depth`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({ url, depth, maxLinks }),
@@ -182,7 +181,7 @@ const DataConnector = {
       personalAccessToken,
       bypassSSL,
     }) {
-      return await workspaceFetch(`${API_BASE}/ext/confluence`, {
+      return await fetch(`${API_BASE}/ext/confluence`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({
@@ -209,7 +208,7 @@ const DataConnector = {
 
   drupalwiki: {
     collect: async function ({ baseUrl, spaceIds, accessToken }) {
-      return await workspaceFetch(`${API_BASE}/ext/drupalwiki`, {
+      return await fetch(`${API_BASE}/ext/drupalwiki`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({
@@ -231,7 +230,7 @@ const DataConnector = {
   },
   obsidian: {
     collect: async function ({ files }) {
-      return await workspaceFetch(`${API_BASE}/ext/obsidian/vault`, {
+      return await fetch(`${API_BASE}/ext/obsidian/vault`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({
@@ -252,7 +251,7 @@ const DataConnector = {
 
   paperlessNgx: {
     collect: async function ({ baseUrl, apiToken }) {
-      return await workspaceFetch(`${API_BASE}/ext/paperless-ngx`, {
+      return await fetch(`${API_BASE}/ext/paperless-ngx`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify({ baseUrl, apiToken }),

@@ -13,6 +13,8 @@ import { MultiUserModeContext } from "@/hooks/useMultiUserMode";
 // Used only for Multi-user mode only as we permission specific pages based on auth role.
 // When in single user mode we just bypass any authchecks.
 function useIsAuthenticated() {
+  const [accessFailure, setAccessFailure] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [isAuthd, setIsAuthed] = useState(null);
   const [shouldRedirectToOnboarding, setShouldRedirectToOnboarding] =
     useState(false);
@@ -20,8 +22,10 @@ function useIsAuthenticated() {
 
   useEffect(() => {
     const validateSession = async () => {
-      const onboardingComplete = await System.isOnboardingComplete();
-      const { MultiUserMode, RequiresAuth } = await System.keys();
+      const onboardingComplete = import.meta.env.VITE_NIMI_PERSONAL_APP || await System.isOnboardingComplete();
+      const settings = await System.keys();
+      if (!settings) { setAccessFailure(true); return; }
+      const { MultiUserMode, RequiresAuth } = settings;
       setMultiUserMode(!!MultiUserMode);
 
       // Check for the onboarding redirect condition
@@ -69,17 +73,24 @@ function useIsAuthenticated() {
 
       setIsAuthed(true);
     };
-    validateSession();
-  }, []);
+    void validateSession().catch(() => setAccessFailure(true));
+  }, [attempt]);
 
-  return { isAuthd, shouldRedirectToOnboarding, multiUserMode };
+  const zh = navigator.language.toLowerCase().startsWith("zh");
+  const retry = () => { setAccessFailure(false); setAttempt(value => value + 1); };
+  const unavailable = accessFailure && <div role="alert" className="anythingllm-status">
+    <p>{zh ? "暂时无法读取工作区的访问设置。请确认主电脑上的 AnythingLLM 正在运行。" : "Could not read workspace access settings. Check that AnythingLLM is running on your primary PC."}</p>
+    <button type="button" onClick={retry}>{zh ? "重试" : "Retry"}</button>
+  </div>;
+  return { isAuthd, shouldRedirectToOnboarding, multiUserMode, unavailable };
 }
 
 // Allows only admin to access the route and if in single user mode,
 // allows all users to access the route
 export function AdminRoute({ Component, hideUserMenu = false }) {
-  const { isAuthd, shouldRedirectToOnboarding, multiUserMode } =
+  const { isAuthd, shouldRedirectToOnboarding, multiUserMode, unavailable } =
     useIsAuthenticated();
+  if (unavailable) return unavailable;
   if (isAuthd === null) return <FullScreenLoader />;
 
   if (shouldRedirectToOnboarding) {
@@ -111,8 +122,9 @@ export function AdminRoute({ Component, hideUserMenu = false }) {
 // Allows manager and admin to access the route and if in single user mode,
 // allows all users to access the route
 export function ManagerRoute({ Component }) {
-  const { isAuthd, shouldRedirectToOnboarding, multiUserMode } =
+  const { isAuthd, shouldRedirectToOnboarding, multiUserMode, unavailable } =
     useIsAuthenticated();
+  if (unavailable) return unavailable;
   if (isAuthd === null) return <FullScreenLoader />;
 
   if (shouldRedirectToOnboarding) {
@@ -135,8 +147,9 @@ export function ManagerRoute({ Component }) {
 
 // Allows access only in single user mode — redirects to home in multi-user mode
 export function SingleUserRoute({ Component }) {
-  const { isAuthd, shouldRedirectToOnboarding, multiUserMode } =
+  const { isAuthd, shouldRedirectToOnboarding, multiUserMode, unavailable } =
     useIsAuthenticated();
+  if (unavailable) return unavailable;
   if (isAuthd === null) return <FullScreenLoader />;
 
   if (shouldRedirectToOnboarding) {
@@ -155,8 +168,9 @@ export function SingleUserRoute({ Component }) {
 }
 
 export default function PrivateRoute({ Component }) {
-  const { isAuthd, shouldRedirectToOnboarding, multiUserMode } =
+  const { isAuthd, shouldRedirectToOnboarding, multiUserMode, unavailable } =
     useIsAuthenticated();
+  if (unavailable) return unavailable;
   if (isAuthd === null) return <FullScreenLoader />;
 
   if (shouldRedirectToOnboarding) {

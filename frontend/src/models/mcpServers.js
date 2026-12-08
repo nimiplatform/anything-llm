@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -8,7 +7,7 @@ const MCPServers = {
    * @returns {Promise<{success: boolean, error: string | null, servers: Array<{name: string, running: boolean, tools: Array<{name: string, description: string, inputSchema: Object}>, error: string | null, process: {pid: number, cmd: string} | null}>}>}
    */
   forceReload: async () => {
-    return await workspaceFetch(`${API_BASE}/mcp-servers/force-reload`, {
+    return await fetch(`${API_BASE}/mcp-servers/force-reload`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -25,7 +24,7 @@ const MCPServers = {
    * @returns {Promise<{success: boolean, error: string | null, servers: Array<{name: string, running: boolean, tools: Array<{name: string, description: string, inputSchema: Object}>, error: string | null, process: {pid: number, cmd: string} | null}>}>}
    */
   listServers: async () => {
-    return await workspaceFetch(`${API_BASE}/mcp-servers/list`, {
+    return await fetch(`${API_BASE}/mcp-servers/list`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -43,7 +42,7 @@ const MCPServers = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   toggleServer: async (name) => {
-    return await workspaceFetch(`${API_BASE}/mcp-servers/toggle`, {
+    return await fetch(`${API_BASE}/mcp-servers/toggle`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ name }),
@@ -61,7 +60,7 @@ const MCPServers = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   deleteServer: async (name) => {
-    return await workspaceFetch(`${API_BASE}/mcp-servers/delete`, {
+    return await fetch(`${API_BASE}/mcp-servers/delete`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ name }),
@@ -81,7 +80,7 @@ const MCPServers = {
    * @returns {Promise<{success: boolean, error: string | null, suppressedTools: string[]}>}
    */
   toggleTool: async (serverName, toolName, enabled) => {
-    return await workspaceFetch(`${API_BASE}/mcp-servers/toggle-tool`, {
+    return await fetch(`${API_BASE}/mcp-servers/toggle-tool`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ serverName, toolName, enabled }),

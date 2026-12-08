@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -9,7 +8,7 @@ const StorageFiles = {
    * @returns {Promise<Blob|null>}
    */
   download: async function (storageFilename) {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/agent-skills/generated-files/${encodeURIComponent(storageFilename)}`,
       { headers: baseHeaders() }
     )
@@ -30,7 +29,7 @@ const StorageFiles = {
    * @returns {Promise<Blob|null>}
    */
   image: async function (storageFilename) {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/image-generation/generated-images/${encodeURIComponent(storageFilename)}`,
       { headers: baseHeaders() }
     )

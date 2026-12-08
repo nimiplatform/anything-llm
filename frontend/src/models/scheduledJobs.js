@@ -1,10 +1,9 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
 const ScheduledJobs = {
   list: async function () {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs`, {
+    return await fetch(`${API_BASE}/scheduled-jobs`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -12,7 +11,7 @@ const ScheduledJobs = {
   },
 
   create: async function (data) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/new`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/new`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -22,7 +21,7 @@ const ScheduledJobs = {
   },
 
   get: async function (id) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/${id}`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/${id}`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -30,7 +29,7 @@ const ScheduledJobs = {
   },
 
   update: async function (id, data) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/${id}`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/${id}`, {
       method: "PUT",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -43,7 +42,7 @@ const ScheduledJobs = {
   },
 
   delete: async function (id) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/${id}`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/${id}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -52,7 +51,7 @@ const ScheduledJobs = {
   },
 
   toggle: async function (id) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/${id}/toggle`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/${id}/toggle`, {
       method: "POST",
       headers: baseHeaders(),
     })
@@ -61,7 +60,7 @@ const ScheduledJobs = {
   },
 
   trigger: async function (id) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/${id}/trigger`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/${id}/trigger`, {
       method: "POST",
       headers: baseHeaders(),
     })
@@ -70,7 +69,7 @@ const ScheduledJobs = {
   },
 
   runs: async function (id) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/${id}/runs`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/${id}/runs`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -78,7 +77,7 @@ const ScheduledJobs = {
   },
 
   getRun: async function (runId) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/runs/${runId}`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/runs/${runId}`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -86,7 +85,7 @@ const ScheduledJobs = {
   },
 
   markRunRead: async function (runId) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/runs/${runId}/read`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/runs/${runId}/read`, {
       method: "POST",
       headers: baseHeaders(),
     })
@@ -95,7 +94,7 @@ const ScheduledJobs = {
   },
 
   continueInThread: async function (runId) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/runs/${runId}/continue`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/runs/${runId}/continue`, {
       method: "POST",
       headers: baseHeaders(),
     })
@@ -108,7 +107,7 @@ const ScheduledJobs = {
   },
 
   availableTools: async function () {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/available-tools`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/available-tools`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -116,7 +115,7 @@ const ScheduledJobs = {
   },
 
   killRun: async function (runId) {
-    return await workspaceFetch(`${API_BASE}/scheduled-jobs/runs/${runId}/kill`, {
+    return await fetch(`${API_BASE}/scheduled-jobs/runs/${runId}/kill`, {
       method: "POST",
       headers: baseHeaders(),
     })

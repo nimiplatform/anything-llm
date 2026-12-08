@@ -1,3 +1,4 @@
+import NimiModelSettings from "@/components/NimiModelSettings";
 import React, { memo, useLayoutEffect, useRef, useState } from "react";
 import { Info, Warning } from "@phosphor-icons/react";
 import Actions from "./Actions";
@@ -94,6 +95,7 @@ const HistoricalMessage = ({
             <p className="text-xs font-mono mt-2 border-l-2 border-red-300 pl-2 bg-red-200 p-2 rounded-sm">
               {error}
             </p>
+            {import.meta.env.VITE_NIMI_PERSONAL_APP && /ai[-_]config|ai[-_]provider|model[-_](unavailable|not[-_]configured)/i.test(String(error)) && <NimiModelSettings />}
           </div>
         </div>
       </div>

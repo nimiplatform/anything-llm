@@ -98,7 +98,7 @@ export default function ActiveWorkspaces() {
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
-      <Droppable droppableId="workspaces">
+      <Droppable droppableId="workspaces" isDropDisabled={false} isCombineEnabled={false} ignoreContainerClipping={false} direction="vertical" type="DEFAULT" mode="standard">
         {(provided) => (
           <div
             role="list"

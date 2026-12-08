@@ -1,10 +1,9 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
 const Document = {
   createFolder: async (name) => {
-    return await workspaceFetch(`${API_BASE}/document/create-folder`, {
+    return await fetch(`${API_BASE}/document/create-folder`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ name }),
@@ -23,7 +22,7 @@ const Document = {
       })),
     };
 
-    return await workspaceFetch(`${API_BASE}/document/move-files`, {
+    return await fetch(`${API_BASE}/document/move-files`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),

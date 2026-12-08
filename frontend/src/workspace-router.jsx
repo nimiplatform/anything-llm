@@ -1,6 +1,6 @@
 import "regenerator-runtime/runtime.js";
 import React from "react";
-import { createBrowserRouter, createHashRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from "react-router-dom";
 import App from "@/App.jsx";
 import NimiModelSettings from "@/components/NimiModelSettings";
 import PrivateRoute, {
@@ -15,6 +15,12 @@ import "@/index.css";
 
 const isDev = import.meta.env.DEV;
 const REACTWRAP = isDev ? React.Fragment : React.StrictMode;
+
+const NimiMainModelSettings = () => <NimiModelSettings slotId="main" />;
+const NimiTranscribeModelSettings = () => <NimiModelSettings slotId="transcribe" />;
+const NimiSpeechModelSettings = () => <NimiModelSettings slotId="speech" />;
+const NimiEmbedModelSettings = () => <NimiModelSettings slotId="embed" />;
+const NimiImageModelSettings = () => <NimiModelSettings slotId="image" />;
 
 const createRouter = import.meta.env.VITE_NIMI_CARRIER === "desktop" ? createHashRouter : createBrowserRouter;
 const router = createRouter([
@@ -71,7 +77,7 @@ const router = createRouter([
       {
         path: "/settings/llm-preference",
         lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiModelSettings} /> };
+          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiMainModelSettings} /> };
           const { default: GeneralLLMPreference } = await import(
             "@/pages/GeneralSettings/LLMPreference"
           );
@@ -81,7 +87,7 @@ const router = createRouter([
       {
         path: "/settings/transcription-preference",
         lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiModelSettings} /> };
+          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiTranscribeModelSettings} /> };
           const { default: GeneralTranscriptionPreference } = await import(
             "@/pages/GeneralSettings/TranscriptionPreference"
           );
@@ -93,7 +99,7 @@ const router = createRouter([
       {
         path: "/settings/audio-preference",
         lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiModelSettings} /> };
+          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiSpeechModelSettings} /> };
           const { default: GeneralAudioPreference } = await import(
             "@/pages/GeneralSettings/AudioPreference"
           );
@@ -105,7 +111,7 @@ const router = createRouter([
       {
         path: "/settings/embedding-preference",
         lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiModelSettings} /> };
+          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiEmbedModelSettings} /> };
           const { default: GeneralEmbeddingPreference } = await import(
             "@/pages/GeneralSettings/EmbeddingPreference"
           );
@@ -117,6 +123,7 @@ const router = createRouter([
       {
         path: "/settings/image-generation-preference",
         lazy: async () => {
+          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiImageModelSettings} /> };
           const { default: ImageGenerationPreference } = await import(
             "@/pages/GeneralSettings/ImageGenerationPreference"
           );
@@ -272,6 +279,7 @@ const router = createRouter([
       {
         path: "/settings/model-routers",
         lazy: async () => {
+          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiModelSettings} /> };
           const { default: ModelRouters } = await import(
             "@/pages/GeneralSettings/ModelRouters"
           );
@@ -281,6 +289,7 @@ const router = createRouter([
       {
         path: "/settings/model-routers/:id",
         lazy: async () => {
+          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiModelSettings} /> };
           const { default: RouterRulesPage } = await import(
             "@/pages/GeneralSettings/ModelRouters/RouterRulesPage"
           );
@@ -346,11 +355,11 @@ const router = createRouter([
       // Onboarding Flow
       {
         path: "/onboarding",
-        element: <OnboardingFlow />,
+        element: import.meta.env.VITE_NIMI_PERSONAL_APP ? <Navigate replace to="/" /> : <OnboardingFlow />,
       },
       {
         path: "/onboarding/:step",
-        element: <OnboardingFlow />,
+        element: import.meta.env.VITE_NIMI_PERSONAL_APP ? <Navigate replace to="/" /> : <OnboardingFlow />,
       },
       // Experimental feature pages
       {

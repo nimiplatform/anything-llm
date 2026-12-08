@@ -1,10 +1,8 @@
-import { defineConfig, loadEnv, mergeConfig } from 'vite';
-import { nimiWebViteConfig } from '@nimiplatform/app-tools/web';
+import { defineConfig, loadEnv } from 'vite';
 import { rendererConfig } from './vite.desktop.config.ts';
-export default defineConfig(({ command, mode }) => mergeConfig(rendererConfig('web'), nimiWebViteConfig({
+
+export default defineConfig(({ mode }) => rendererConfig('web', {
   credentialMode: 'same-origin-cookie',
-  root: import.meta.dirname,
   env: { ...loadEnv(mode, import.meta.dirname, ''), ...process.env },
-  serve: command === 'serve',
   release: mode === 'web-release',
-})));
+}));

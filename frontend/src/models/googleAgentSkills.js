@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -9,7 +8,7 @@ const GoogleAgentSkills = {
      * @returns {Promise<{success: boolean, isConfigured?: boolean, config?: {deploymentId: string, apiKey: string}, error?: string}>}
      */
     getStatus: async () => {
-      return await workspaceFetch(`${API_BASE}/admin/agent-skills/gmail/status`, {
+      return await fetch(`${API_BASE}/admin/agent-skills/gmail/status`, {
         method: "GET",
         headers: baseHeaders(),
       })
@@ -27,7 +26,7 @@ const GoogleAgentSkills = {
      * @returns {Promise<{success: boolean, isConfigured?: boolean, config?: {deploymentId: string, apiKey: string}, error?: string}>}
      */
     getStatus: async () => {
-      return await workspaceFetch(
+      return await fetch(
         `${API_BASE}/admin/agent-skills/google-calendar/status`,
         {
           method: "GET",

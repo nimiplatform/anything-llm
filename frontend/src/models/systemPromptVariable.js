@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -18,7 +17,7 @@ const SystemPromptVariable = {
    */
   getAll: async function () {
     try {
-      return await workspaceFetch(`${API_BASE}/system/prompt-variables`, {
+      return await fetch(`${API_BASE}/system/prompt-variables`, {
         method: "GET",
         headers: baseHeaders(),
       })
@@ -40,7 +39,7 @@ const SystemPromptVariable = {
    */
   create: async function (variable = {}) {
     try {
-      return await workspaceFetch(`${API_BASE}/system/prompt-variables`, {
+      return await fetch(`${API_BASE}/system/prompt-variables`, {
         method: "POST",
         headers: baseHeaders(),
         body: JSON.stringify(variable),
@@ -64,7 +63,7 @@ const SystemPromptVariable = {
    */
   update: async function (id, variable = {}) {
     try {
-      return await workspaceFetch(`${API_BASE}/system/prompt-variables/${id}`, {
+      return await fetch(`${API_BASE}/system/prompt-variables/${id}`, {
         method: "PUT",
         headers: baseHeaders(),
         body: JSON.stringify(variable),
@@ -88,7 +87,7 @@ const SystemPromptVariable = {
   delete: async function (id = null) {
     try {
       if (id === null) return { success: false, error: "ID is required" };
-      return await workspaceFetch(`${API_BASE}/system/prompt-variables/${id}`, {
+      return await fetch(`${API_BASE}/system/prompt-variables/${id}`, {
         method: "DELETE",
         headers: baseHeaders(),
       })

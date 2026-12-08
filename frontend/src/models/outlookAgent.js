@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -18,7 +17,7 @@ const OutlookAgent = {
     clientSecret,
     authType,
   }) => {
-    return await workspaceFetch(`${API_BASE}/admin/agent-skills/outlook/auth-url`, {
+    return await fetch(`${API_BASE}/admin/agent-skills/outlook/auth-url`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ clientId, tenantId, clientSecret, authType }),
@@ -35,7 +34,7 @@ const OutlookAgent = {
    * @returns {Promise<{success: boolean, isConfigured?: boolean, hasCredentials?: boolean, isAuthenticated?: boolean, tokenExpiry?: number, config?: {clientId: string, tenantId: string, clientSecret: string}, error?: string}>}
    */
   getStatus: async () => {
-    return await workspaceFetch(`${API_BASE}/admin/agent-skills/outlook/status`, {
+    return await fetch(`${API_BASE}/admin/agent-skills/outlook/status`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -51,7 +50,7 @@ const OutlookAgent = {
    * @returns {Promise<{success: boolean, error?: string}>}
    */
   revokeAccess: async () => {
-    return await workspaceFetch(`${API_BASE}/admin/agent-skills/outlook/revoke`, {
+    return await fetch(`${API_BASE}/admin/agent-skills/outlook/revoke`, {
       method: "POST",
       headers: baseHeaders(),
     })

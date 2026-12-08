@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { ABORT_STREAM_EVENT } from "@/utils/chat";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders, safeJsonParse } from "@/utils/request";
@@ -7,7 +6,7 @@ import { v4 } from "uuid";
 
 const WorkspaceThread = {
   all: async function (workspaceSlug) {
-    const { threads, defaultThreadChatCount } = await workspaceFetch(
+    const { threads, defaultThreadChatCount } = await fetch(
       `${API_BASE}/workspace/${workspaceSlug}/threads`,
       {
         method: "GET",
@@ -22,7 +21,7 @@ const WorkspaceThread = {
     return { threads, defaultThreadChatCount };
   },
   new: async function (workspaceSlug) {
-    const { thread, error } = await workspaceFetch(
+    const { thread, error } = await fetch(
       `${API_BASE}/workspace/${workspaceSlug}/thread/new`,
       {
         method: "POST",
@@ -37,7 +36,7 @@ const WorkspaceThread = {
     return { thread, error };
   },
   update: async function (workspaceSlug, threadSlug, data = {}) {
-    const { thread, message } = await workspaceFetch(
+    const { thread, message } = await fetch(
       `${API_BASE}/workspace/${workspaceSlug}/thread/${threadSlug}/update`,
       {
         method: "POST",
@@ -53,7 +52,7 @@ const WorkspaceThread = {
     return { thread, message };
   },
   delete: async function (workspaceSlug, threadSlug) {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/workspace/${workspaceSlug}/thread/${threadSlug}`,
       {
         method: "DELETE",
@@ -64,7 +63,7 @@ const WorkspaceThread = {
       .catch(() => false);
   },
   deleteBulk: async function (workspaceSlug, threadSlugs = []) {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/workspace/${workspaceSlug}/thread-bulk-delete`,
       {
         method: "DELETE",
@@ -76,7 +75,7 @@ const WorkspaceThread = {
       .catch(() => false);
   },
   chatHistory: async function (workspaceSlug, threadSlug) {
-    const history = await workspaceFetch(
+    const history = await fetch(
       `${API_BASE}/workspace/${workspaceSlug}/thread/${threadSlug}/chats`,
       {
         method: "GET",
@@ -111,7 +110,6 @@ const WorkspaceThread = {
       await fetchEventSource(
         `${API_BASE}/workspace/${workspaceSlug}/thread/${threadSlug}/stream-chat`,
         {
-        fetch: workspaceFetch,
           method: "POST",
           body: JSON.stringify({ message, attachments, reasoningEffort }),
           headers: baseHeaders(),
@@ -175,7 +173,7 @@ const WorkspaceThread = {
     threadSlug = "",
     startingId
   ) {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/workspace/${workspaceSlug}/thread/${threadSlug}/delete-edited-chats`,
       {
         method: "DELETE",
@@ -199,7 +197,7 @@ const WorkspaceThread = {
     newText,
     role = "assistant"
   ) {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/workspace/${workspaceSlug}/thread/${threadSlug}/update-chat`,
       {
         method: "POST",

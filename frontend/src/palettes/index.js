@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import "./palettes.css";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders, safeJsonParse } from "@/utils/request";
@@ -174,7 +173,7 @@ export const paletteStore = {
   },
   /** Fetches the instance palettes the admin has defined. */
   async refresh() {
-    const { themePalettes } = await workspaceFetch(`${API_BASE}/system/theme-palettes`, {
+    const { themePalettes } = await fetch(`${API_BASE}/system/theme-palettes`, {
       method: "GET",
       cache: "no-cache",
       headers: baseHeaders(),

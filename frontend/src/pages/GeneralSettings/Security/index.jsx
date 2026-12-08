@@ -18,6 +18,7 @@ import {
 
 export default function GeneralSecurity() {
   const { t } = useTranslation();
+  const zh = navigator.language.toLowerCase().startsWith("zh");
   return (
     <div className="w-screen h-screen overflow-hidden bg-zinc-950 light:bg-slate-50 flex">
       <Sidebar />
@@ -30,8 +31,23 @@ export default function GeneralSecurity() {
             {t("security.title")}
           </p>
         </div>
-        <MultiUserMode />
-        <PasswordProtection />
+        {import.meta.env.VITE_NIMI_PERSONAL_APP ? (
+          <div className="flex flex-col gap-y-2 px-1 md:pl-6 md:pr-[50px] py-6 text-sm text-theme-text-secondary">
+            <p className="font-semibold text-theme-text-primary">
+              {zh ? "Nimi 个人工作区单用户模式" : "Nimi Personal Single-User Workspace"}
+            </p>
+            <p>
+              {zh
+                ? "身份登录、远程访问授权与主电脑连接均由你的 Nimi 账号统一管理。本应用不支持启用上游多用户模式或独立密码登录。"
+                : "Sign-in, remote access approval, and primary PC connectivity are managed by your Nimi account. Upstream Multi-User Mode and standalone instance passwords are disabled in this personal workspace."}
+            </p>
+          </div>
+        ) : (
+          <>
+            <MultiUserMode />
+            <PasswordProtection />
+          </>
+        )}
       </div>
     </div>
   );

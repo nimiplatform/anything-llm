@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { useEffect } from "react";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
@@ -44,7 +43,7 @@ export async function subscribeToPushNotifications(askToEnable = true) {
       }
     }
 
-    const publicKey = await workspaceFetch(PUSH_PUBKEY_URL, { headers: baseHeaders() })
+    const publicKey = await fetch(PUSH_PUBKEY_URL, { headers: baseHeaders() })
       .then((res) => res.json())
       .then(({ publicKey }) => {
         if (!publicKey) throw new Error("No public key found or generated");
@@ -102,7 +101,7 @@ export async function subscribeToPushNotifications(askToEnable = true) {
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(publicKey),
     });
-    await workspaceFetch(PUSH_USER_SUBSCRIBE_URL, {
+    await fetch(PUSH_USER_SUBSCRIBE_URL, {
       method: "POST",
       body: JSON.stringify(subscription),
       headers: baseHeaders(),

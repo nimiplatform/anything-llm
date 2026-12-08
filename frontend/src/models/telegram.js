@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -8,7 +7,7 @@ const Telegram = {
    * @returns {Promise<{config: object|null, error: string|null}>}
    */
   getConfig: async function () {
-    return await workspaceFetch(`${API_BASE}/telegram/config`, {
+    return await fetch(`${API_BASE}/telegram/config`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -25,7 +24,7 @@ const Telegram = {
    * @returns {Promise<{success: boolean, bot_username: string|null, error: string|null}>}
    */
   connect: async function (botToken, workspaceSlug) {
-    return await workspaceFetch(`${API_BASE}/telegram/connect`, {
+    return await fetch(`${API_BASE}/telegram/connect`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({
@@ -45,7 +44,7 @@ const Telegram = {
    * @returns {Promise<{success: boolean, error: string|null}>}
    */
   disconnect: async function () {
-    return await workspaceFetch(`${API_BASE}/telegram/disconnect`, {
+    return await fetch(`${API_BASE}/telegram/disconnect`, {
       method: "POST",
       headers: baseHeaders(),
     })
@@ -61,7 +60,7 @@ const Telegram = {
    * @returns {Promise<{active: boolean, bot_username: string|null}>}
    */
   status: async function () {
-    return await workspaceFetch(`${API_BASE}/telegram/status`, {
+    return await fetch(`${API_BASE}/telegram/status`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -76,7 +75,7 @@ const Telegram = {
    * @returns {Promise<{users: Array}>}
    */
   getPendingUsers: async function () {
-    return await workspaceFetch(`${API_BASE}/telegram/pending-users`, {
+    return await fetch(`${API_BASE}/telegram/pending-users`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -91,7 +90,7 @@ const Telegram = {
    * @returns {Promise<{users: Array}>}
    */
   getApprovedUsers: async function () {
-    return await workspaceFetch(`${API_BASE}/telegram/approved-users`, {
+    return await fetch(`${API_BASE}/telegram/approved-users`, {
       headers: baseHeaders(),
     })
       .then((res) => res.json())
@@ -107,7 +106,7 @@ const Telegram = {
    * @returns {Promise<{success: boolean, error: string|null}>}
    */
   approveUser: async function (chatId) {
-    return await workspaceFetch(`${API_BASE}/telegram/approve-user`, {
+    return await fetch(`${API_BASE}/telegram/approve-user`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ chatId }),
@@ -125,7 +124,7 @@ const Telegram = {
    * @returns {Promise<{success: boolean, error: string|null}>}
    */
   denyUser: async function (chatId) {
-    return await workspaceFetch(`${API_BASE}/telegram/deny-user`, {
+    return await fetch(`${API_BASE}/telegram/deny-user`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ chatId }),
@@ -143,7 +142,7 @@ const Telegram = {
    * @returns {Promise<{success: boolean, error: string|null}>}
    */
   updateConfig: async function (updates) {
-    return await workspaceFetch(`${API_BASE}/telegram/update-config`, {
+    return await fetch(`${API_BASE}/telegram/update-config`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(updates),
@@ -161,7 +160,7 @@ const Telegram = {
    * @returns {Promise<{success: boolean, error: string|null}>}
    */
   revokeUser: async function (chatId) {
-    return await workspaceFetch(`${API_BASE}/telegram/revoke-user`, {
+    return await fetch(`${API_BASE}/telegram/revoke-user`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ chatId }),

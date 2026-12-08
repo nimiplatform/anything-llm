@@ -1,101 +1,156 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { NimiAppAccessGate, NimiAppSessionProvider, useNimiAppSession } from "@nimiplatform/kit/auth/app";
-import { NimiThemeProvider, TooltipProvider } from "@nimiplatform/kit/ui";
-import { NimiAppChrome } from "@nimiplatform/kit/ui/app-chrome";
-import { ModelConfigAIConfigSurface } from "@nimiplatform/kit/features/model-config";
-import manifest from "../../../nimi.app.yaml?raw";
-import { parse } from "yaml";
-import { invokeShell } from "@nimiplatform/kit/shell/renderer/bridge";
+import { waitForNimiShell } from "@nimiplatform/app-shell";
+import iconUrl from "../../../assets/app-icon.png";
 import { bindWorkspaceApi } from "../utils/constants";
-import { bindWorkspaceWebScope, connectPcWorkspace, workspaceFetch } from './web-transport';
-import { setWebTransport } from '../utils/workspace-fetch';
-import { ReadAloudVoice } from "./read-aloud-voice";
-import "./kit.css";
+import "./shell.css";
 
-const app = parse(manifest);
 const Workspace = lazy(() => import("../workspace-router"));
-const language = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+const zh = navigator.language.toLowerCase().startsWith("zh");
 
-function ModelSettings({ scope, close }) {
-  const [snapshot, setSnapshot] = useState(null);
-  const [error, setError] = useState("");
-  async function refresh() {
-    try {
-      const result = await scope.client.aiConfig.get();
-      if (!scope.signal.aborted) { setSnapshot(result); setError(""); }
-    } catch (failure) { if (!scope.signal.aborted) setError(failure.message); }
-  }
-  useEffect(() => { void refresh(); }, [scope]);
-  return <section role="dialog" aria-modal="true" aria-label={language === "zh" ? "模型设置" : "Model settings"} className="anythingllm-models">
-    <button onClick={close}>{language === "zh" ? "关闭设置" : "Close settings"}</button>
-    <ReadAloudVoice key={snapshot?.revision} scope={scope} language={language} />
-    <ModelConfigAIConfigSurface context={{ owner: "app-ai-config", appId: app.app_id }}
-      capabilityContracts={app.capability_contract_refs}
-      capabilities={snapshot?.config?.capabilities ?? (snapshot ? null : undefined)}
-      revision={snapshot?.revision} effectiveSelections={snapshot?.effectiveSelections}
-      loading={!snapshot && !error} loadError={error || null} onRetry={refresh}
-      listOptions={query => scope.client.aiConfig.listOptions(query)}
-      onOverwrite={async input => { const result = await scope.client.aiConfig.overwrite(input); await refresh(); return result; }} />
-  </section>;
-}
-
-function DesktopWorkspace({ scope }) {
+function DesktopWorkspace({ scope, requestWorkspace }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
+    if (!scope || scope.signal.aborted) {
+      setReady(false);
+      return;
+    }
     let active = true;
-    invokeShell("anythingllm.workspace", {}).then(({ apiUrl }) => {
-      if (active && !scope.signal.aborted) { bindWorkspaceApi(apiUrl); setReady(true); }
-    }).catch(failure => { if (active) setError(failure.message); });
-    return () => { active = false; };
-  }, [scope]);
-  if (error) return <p role="alert">{error}</p>;
-  if (!ready) return <p role="status">{language === "zh" ? "正在打开工作区…" : "Opening workspace…"}</p>;
-  return <Suspense><Workspace /></Suspense>;
+    setError("");
+    requestWorkspace()
+      .then(({ apiUrl }) => {
+        if (active && !scope.signal.aborted) {
+          bindWorkspaceApi(apiUrl);
+          setReady(true);
+        }
+      })
+      .catch((failure) => {
+        if (active) setError(failure instanceof Error ? failure.message : String(failure));
+      });
+    return () => {
+      active = false;
+    };
+  }, [scope, requestWorkspace, attempt]);
+
+  if (!scope) {
+    return (
+      <p role="status" className="anythingllm-status">
+        {zh ? "正在等待 Nimi 本地运行时连接…" : "Waiting for Nimi local runtime…"}
+      </p>
+    );
+  }
+  if (error) {
+    return (
+      <div role="alert" className="anythingllm-status">
+        <p>{error}</p>
+        <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+          {zh ? "重试打开工作区" : "Retry opening workspace"}
+        </button>
+      </div>
+    );
+  }
+  if (!ready) {
+    return (
+      <p role="status" className="anythingllm-status">
+        {zh ? "正在打开工作区…" : "Opening workspace…"}
+      </p>
+    );
+  }
+  return (
+    <Suspense fallback={<p role="status" className="anythingllm-status">{zh ? "正在加载工作区…" : "Loading workspace…"}</p>}>
+      <Workspace />
+    </Suspense>
+  );
 }
 
 function WebWorkspace({ scope }) {
-  const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState("");
+  const [mountedOnce, setMountedOnce] = useState(Boolean(scope));
+
   useEffect(() => {
-    bindWorkspaceWebScope(scope);
-    setWebTransport(workspaceFetch);
-    let active = true;
-    if (scope) void connectPcWorkspace().then(() => { if (active) { setLoaded(true); setError(""); } })
-      .catch(failure => { if (active) setError(failure.message); });
-    return () => { active = false; bindWorkspaceWebScope(null); };
+    if (scope) setMountedOnce(true);
   }, [scope]);
-  return <div className="anythingllm-workspace">{error && <p role="alert">{error}</p>}{loaded ? <Suspense><Workspace /></Suspense>
-    : !error && <p role="status">{language === "zh" ? "正在连接主电脑的工作区…" : "Connecting to your PC workspace…"}</p>}</div>;
+
+  if (!mountedOnce && !scope) {
+    return (
+      <p role="status" className="anythingllm-status">
+        {zh ? "请先通过 Nimi 账号连接你的主电脑工作区…" : "Sign in and connect to your primary PC workspace…"}
+      </p>
+    );
+  }
+
+  return (
+    <Suspense fallback={<p role="status" className="anythingllm-status">{zh ? "正在加载工作区…" : "Loading workspace…"}</p>}>
+      <Workspace />
+    </Suspense>
+  );
 }
 
-function Frame({ carrier }) {
-  const { snapshot, session } = useNimiAppSession();
-  const scope = snapshot.runtime.status === "connected" ? snapshot.runtime.scope : null;
-  const [settings, setSettings] = useState(false);
-  const openSettings = () => setSettings(true);
+function AppShellFrame({ carrier, requestWorkspace }) {
+  const [scope, setScope] = useState(null);
+  const [viewKey, setViewKey] = useState("initial");
+
   useEffect(() => {
-    window.addEventListener('anythingllm:model-settings', openSettings);
-    return () => window.removeEventListener('anythingllm:model-settings', openSettings);
+    const controller = new AbortController();
+    let cleanup = null;
+
+    void waitForNimiShell({ signal: controller.signal })
+      .then((shell) => {
+        if (controller.signal.aborted) return;
+        const sync = (nextScope, nextViewKey) => {
+          setScope(nextScope ?? null);
+          if (nextViewKey) setViewKey(nextViewKey);
+        };
+        sync(shell.scope, shell.scope?.viewKey);
+        const onScopeChange = (event) => {
+          sync(event.detail?.scope ?? shell.scope, event.detail?.viewKey ?? shell.scope?.viewKey);
+        };
+        const onStateChange = () => {
+          sync(shell.scope, shell.scope?.viewKey);
+        };
+        shell.addEventListener("nimi:scope-change", onScopeChange);
+        shell.addEventListener("nimi:state-change", onStateChange);
+        cleanup = () => {
+          shell.removeEventListener("nimi:scope-change", onScopeChange);
+          shell.removeEventListener("nimi:state-change", onStateChange);
+        };
+      })
+      .catch(() => undefined);
+
+    return () => {
+      controller.abort();
+      cleanup?.();
+    };
   }, []);
-  const view = <WebWorkspace scope={scope} />;
-  const account = session.account;
-  const modelsLabel = language === "zh" ? "模型设置" : "Model settings";
-  return <div className="anythingllm-shell">
-    {carrier === "desktop" && <NimiAppChrome metadata={{ name: app.display_name, version: app.version, license: "MIT" }} locale={language}
-      commands={[{ id: "app.nimi-account", menu: "file", label: language === "zh" ? "Nimi 账号" : "Nimi account", state: () => ({ visible: true, enabled: true }), execute: () => account.openAccountOwner() }]} />}
-    {scope && <button className="self-end px-3 py-1" onClick={openSettings}>{modelsLabel}</button>}
-    {settings && scope && <ModelSettings key={scope.viewKey} scope={scope} close={() => setSettings(false)} />}
-    {carrier === "web"
-      ? <NimiAppAccessGate title={app.display_name} language={language} retainWebView webApp={{}}>{() => view}</NimiAppAccessGate>
-      : <NimiAppAccessGate title={app.display_name} language={language}>{current => <div className="anythingllm-workspace"><DesktopWorkspace scope={current} /></div>}</NimiAppAccessGate>}
-  </div>;
+
+  return (
+    <div className="anythingllm-shell">
+      <header className="anythingllm-bar">
+        <div className="anythingllm-brand">
+          <img src={iconUrl} alt="" />
+          <span>AnythingLLM</span>
+        </div>
+        <div className="anythingllm-controls">
+          <nimi-model-pill slot-id="main" />
+          <nimi-status-pill variant="pill" align="end" />
+        </div>
+      </header>
+      <div className="anythingllm-workspace">
+        {carrier === "web" ? (
+          <WebWorkspace key={viewKey} scope={scope} />
+        ) : (
+          <DesktopWorkspace key={viewKey} scope={scope} requestWorkspace={requestWorkspace} />
+        )}
+      </div>
+    </div>
+  );
 }
 
-export function mountWorkspace(session, carrier) {
-  const root = createRoot(document.getElementById("root"));
-  root.render(<NimiThemeProvider><TooltipProvider><NimiAppSessionProvider session={session}><Frame carrier={carrier} /></NimiAppSessionProvider></TooltipProvider></NimiThemeProvider>);
-  void session.start();
-  return () => { root.unmount(); session.dispose(); };
+export function mountAnythingLlm({ carrier, requestWorkspace }) {
+  const container = document.getElementById("root");
+  const root = createRoot(container);
+  root.render(<AppShellFrame carrier={carrier} requestWorkspace={requestWorkspace} />);
+  return () => root.unmount();
 }

@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -20,7 +19,7 @@ const PromptHistory = {
    */
   forWorkspace: async function (workspaceId) {
     try {
-      return await workspaceFetch(
+      return await fetch(
         `${API_BASE}/workspace/${workspaceId}/prompt-history`,
         {
           method: "GET",
@@ -46,7 +45,7 @@ const PromptHistory = {
    */
   clearAll: async function (workspaceId) {
     try {
-      return await workspaceFetch(
+      return await fetch(
         `${API_BASE}/workspace/${workspaceId}/prompt-history`,
         {
           method: "DELETE",
@@ -66,7 +65,7 @@ const PromptHistory = {
 
   delete: async function (workspaceId, id) {
     try {
-      return await workspaceFetch(
+      return await fetch(
         `${API_BASE}/workspace/${workspaceId}/prompt-history/${id}`,
         {
           method: "DELETE",

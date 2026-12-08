@@ -1,11 +1,10 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
 const Admin = {
   // User Management
   users: async () => {
-    return await workspaceFetch(`${API_BASE}/admin/users`, {
+    return await fetch(`${API_BASE}/admin/users`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -17,7 +16,7 @@ const Admin = {
       });
   },
   newUser: async (data) => {
-    return await workspaceFetch(`${API_BASE}/admin/users/new`, {
+    return await fetch(`${API_BASE}/admin/users/new`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -29,7 +28,7 @@ const Admin = {
       });
   },
   updateUser: async (userId, data) => {
-    return await workspaceFetch(`${API_BASE}/admin/user/${userId}`, {
+    return await fetch(`${API_BASE}/admin/user/${userId}`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -41,7 +40,7 @@ const Admin = {
       });
   },
   deleteUser: async (userId) => {
-    return await workspaceFetch(`${API_BASE}/admin/user/${userId}`, {
+    return await fetch(`${API_BASE}/admin/user/${userId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -54,7 +53,7 @@ const Admin = {
 
   // Invitations
   invites: async () => {
-    return await workspaceFetch(`${API_BASE}/admin/invites`, {
+    return await fetch(`${API_BASE}/admin/invites`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -66,7 +65,7 @@ const Admin = {
       });
   },
   newInvite: async ({ role = null, workspaceIds = null }) => {
-    return await workspaceFetch(`${API_BASE}/admin/invite/new`, {
+    return await fetch(`${API_BASE}/admin/invite/new`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({
@@ -81,7 +80,7 @@ const Admin = {
       });
   },
   disableInvite: async (inviteId) => {
-    return await workspaceFetch(`${API_BASE}/admin/invite/${inviteId}`, {
+    return await fetch(`${API_BASE}/admin/invite/${inviteId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -94,7 +93,7 @@ const Admin = {
 
   // Workspaces Mgmt
   workspaces: async () => {
-    return await workspaceFetch(`${API_BASE}/admin/workspaces`, {
+    return await fetch(`${API_BASE}/admin/workspaces`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -106,7 +105,7 @@ const Admin = {
       });
   },
   workspaceUsers: async (workspaceId) => {
-    return await workspaceFetch(`${API_BASE}/admin/workspaces/${workspaceId}/users`, {
+    return await fetch(`${API_BASE}/admin/workspaces/${workspaceId}/users`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -118,7 +117,7 @@ const Admin = {
       });
   },
   newWorkspace: async (name) => {
-    return await workspaceFetch(`${API_BASE}/admin/workspaces/new`, {
+    return await fetch(`${API_BASE}/admin/workspaces/new`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify({ name }),
@@ -130,7 +129,7 @@ const Admin = {
       });
   },
   updateUsersInWorkspace: async (workspaceId, userIds = []) => {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/admin/workspaces/${workspaceId}/update-users`,
       {
         method: "POST",
@@ -145,7 +144,7 @@ const Admin = {
       });
   },
   deleteWorkspace: async (workspaceId) => {
-    return await workspaceFetch(`${API_BASE}/admin/workspaces/${workspaceId}`, {
+    return await fetch(`${API_BASE}/admin/workspaces/${workspaceId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -163,7 +162,7 @@ const Admin = {
    * @returns {Promise<{settings: Object, error: string}>} - System preferences object
    */
   systemPreferencesByFields: async (labels = []) => {
-    return await workspaceFetch(
+    return await fetch(
       `${API_BASE}/admin/system-preferences-for?labels=${labels.join(",")}`,
       {
         method: "GET",
@@ -177,7 +176,7 @@ const Admin = {
       });
   },
   updateSystemPreferences: async (updates = {}) => {
-    return await workspaceFetch(`${API_BASE}/admin/system-preferences`, {
+    return await fetch(`${API_BASE}/admin/system-preferences`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(updates),
@@ -191,7 +190,7 @@ const Admin = {
 
   // API Keys
   getApiKeys: async function () {
-    return workspaceFetch(`${API_BASE}/admin/api-keys`, {
+    return fetch(`${API_BASE}/admin/api-keys`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -207,7 +206,7 @@ const Admin = {
       });
   },
   generateApiKey: async function (data = {}) {
-    return workspaceFetch(`${API_BASE}/admin/generate-api-key`, {
+    return fetch(`${API_BASE}/admin/generate-api-key`, {
       method: "POST",
       headers: baseHeaders(),
       body: JSON.stringify(data),
@@ -224,7 +223,7 @@ const Admin = {
       });
   },
   deleteApiKey: async function (apiKeyId = "") {
-    return workspaceFetch(`${API_BASE}/admin/delete-api-key/${apiKeyId}`, {
+    return fetch(`${API_BASE}/admin/delete-api-key/${apiKeyId}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })

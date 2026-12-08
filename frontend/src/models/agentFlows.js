@@ -1,4 +1,3 @@
-import { workspaceFetch } from "@/utils/workspace-fetch";
 import { API_BASE } from "@/utils/constants";
 import { baseHeaders } from "@/utils/request";
 
@@ -11,7 +10,7 @@ const AgentFlows = {
    * @returns {Promise<{success: boolean, error: string | null, flow: {name: string, config: object, uuid: string} | null}>}
    */
   saveFlow: async (name, config, uuid = null) => {
-    return await workspaceFetch(`${API_BASE}/agent-flows/save`, {
+    return await fetch(`${API_BASE}/agent-flows/save`, {
       method: "POST",
       headers: {
         ...baseHeaders(),
@@ -36,7 +35,7 @@ const AgentFlows = {
    * @returns {Promise<{success: boolean, error: string | null, flows: Array<{name: string, uuid: string, description: string, steps: Array}>}>}
    */
   listFlows: async () => {
-    return await workspaceFetch(`${API_BASE}/agent-flows/list`, {
+    return await fetch(`${API_BASE}/agent-flows/list`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -54,7 +53,7 @@ const AgentFlows = {
    * @returns {Promise<{success: boolean, error: string | null, flow: {name: string, config: object, uuid: string} | null}>}
    */
   getFlow: async (uuid) => {
-    return await workspaceFetch(`${API_BASE}/agent-flows/${uuid}`, {
+    return await fetch(`${API_BASE}/agent-flows/${uuid}`, {
       method: "GET",
       headers: baseHeaders(),
     })
@@ -77,7 +76,7 @@ const AgentFlows = {
    * @returns {Promise<{success: boolean, error: string | null, results: object | null}>}
    */
   // runFlow: async (uuid, variables = {}) => {
-  //   return await workspaceFetch(`${API_BASE}/agent-flows/${uuid}/run`, {
+  //   return await fetch(`${API_BASE}/agent-flows/${uuid}/run`, {
   //     method: "POST",
   //     headers: {
   //       ...baseHeaders(),
@@ -103,7 +102,7 @@ const AgentFlows = {
    * @returns {Promise<{success: boolean, error: string | null}>}
    */
   deleteFlow: async (uuid) => {
-    return await workspaceFetch(`${API_BASE}/agent-flows/${uuid}`, {
+    return await fetch(`${API_BASE}/agent-flows/${uuid}`, {
       method: "DELETE",
       headers: baseHeaders(),
     })
@@ -126,7 +125,7 @@ const AgentFlows = {
    */
   toggleFlow: async (uuid, active) => {
     try {
-      const result = await workspaceFetch(`${API_BASE}/agent-flows/${uuid}/toggle`, {
+      const result = await fetch(`${API_BASE}/agent-flows/${uuid}/toggle`, {
         method: "POST",
         headers: {
           ...baseHeaders(),
