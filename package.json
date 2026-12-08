@@ -42,11 +42,12 @@
     "dev:renderer": "vite --config vite.desktop.config.ts --host 127.0.0.1 --port 1467 --strictPort",
     "dev:web": "nimi-app dev --platform web",
     "dev:web-renderer": "vite --config vite.web.config.ts --mode web",
+    "build:web": "vite build --config vite.web.config.ts --mode web",
     "build:web:release": "vite build --config vite.web.config.ts --mode web-release",
     "build": "vite build --config vite.desktop.config.ts",
     "build:electron": "tsc -p tsconfig.electron.json && node scripts/bundle-electron-preload.mjs",
     "build:electron:production": "node scripts/clean-electron-production.mjs && pnpm run build && pnpm run build:electron && node scripts/package-electron-production.mjs",
-    "test:app": "node --test test/workspace-tools.test.mjs && jest --runInBand --roots server collector",
+    "test:app": "node --test test/workspace-tools.test.mjs test/package-electron-production.test.mjs && jest --runInBand --roots server collector",
     "sync": "nimi-app sync",
     "dev:shell": "nimi-app dev",
     "dev:electron": "nimi-app dev --shell electron",
@@ -69,7 +70,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "yaml": "2.9.1",
-    "@nimiplatform/app-tools": "0.16.0-rc.32",
+    "@nimiplatform/app-tools": "^0.16.0-rc.37",
     "@nimiplatform/nimi-coding": "0.7.1"
   },
   "packageManager": "pnpm@10.34.7",
@@ -79,8 +80,9 @@
     "i18next": "26.7.2",
     "lucide-react": "1.70.0",
     "react-i18next": "^17.0.0",
-    "@nimiplatform/sdk": "0.24.0-rc.16",
-    "@nimiplatform/kit": "0.24.0-rc.28",
+    "@nimiplatform/sdk": "^0.24.0-rc.20",
+    "@nimiplatform/app-shell": "^0.24.0-rc.32",
+    "@nimiplatform/kit": "^0.24.0-rc.32",
     "react-toastify": "11.0.5"
   }
 }
