@@ -56,7 +56,7 @@ Chat with your docs. Automate complex workflows with AI Agents. Hyper-configurab
 
 ### Developing this fork with Nimi Home
 
-Start a compatible Nimi Home, sign in and enable Developer Mode. Use the Node and pnpm versions declared in the root package manifest. The development lockfile uses the complete Nimi candidate archives named in `pnpm-workspace.yaml` under `.nimi/local/packages/`. The Windows native binding must match Kit. Audio import and microphone recordings use FFmpeg on the developer machine.
+Start a compatible Nimi Home, sign in and enable Developer Mode. Use the Node and pnpm versions declared in the root package manifest. The development lockfile uses the complete Nimi candidate archives named in `pnpm-workspace.yaml` in the shared `nimi/.nimi/local/pc-wave-tarballs/` directory. The Windows native binding must match Kit. Audio import and microphone recordings use FFmpeg on the developer machine.
 
 ```sh
 pnpm install --frozen-lockfile

@@ -1,21 +1,200 @@
+schema_version: 2
 app_id: io.github.nimiplatform.anything-llm
 public_slug: anything-llm
-display_name: AnythingLLM
-version: 1.20.0
 profile: standalone
 manifest_role: submitted-input
+carriers:
+  - native
+  - web
+surface_tone: dark
+access_mode: auth-required
+locales:
+  en:
+    display_name: AnythingLLM
+    summary: Organize reference material into workspaces on your PC. Ask a question from the desktop or browser, then open the cited passages behind the answer.
+  zh:
+    display_name: AnythingLLM
+    summary: 在主电脑把文档整理成工作区，从桌面或浏览器针对原文提问，打开回答旁的引用查看相关资料。
 app_access:
   - runtime.consume
-  - integration.consume
-  - integration.provide
-capability_contract_refs:
-  - text.generate
-  - text.embed
-  - text.rerank
-  - image.generate
-  - audio.transcribe
-  - audio.synthesize
-required_standardized_feature_refs: []
+  - remote.tunnel
+ai_slots:
+  - slot_id: main
+    capability_contract: text.generate
+    label: Chat & Agent
+    description: Primary workspace chat and agent reasoning model.
+    required: true
+  - slot_id: embed
+    capability_contract: text.embed
+    label: Document Embeddings
+    description: Embedding model for indexing and searching workspace documents.
+    required: true
+  - slot_id: rerank
+    capability_contract: text.rerank
+    label: Accuracy Reranker
+    description: Optional reranker for Accuracy Optimized vector search.
+    required: false
+  - slot_id: image
+    capability_contract: image.generate
+    label: Image Generation
+    description: Optional model for generating or editing images with /img.
+    required: false
+  - slot_id: transcribe
+    capability_contract: audio.transcribe
+    label: Speech Transcription
+    description: Optional model for audio uploads and speech-to-text input.
+    required: false
+  - slot_id: speech
+    capability_contract: audio.synthesize
+    label: Read-Aloud Speech
+    description: Optional speech model and voice for reading replies aloud.
+    required: false
+remote_access:
+  mode: pc-app-tunnel
+  routes:
+    - path: /api/ping
+      methods: [GET]
+      kind: http
+    - path: /api/setup-complete
+      methods: [GET]
+      kind: http
+    - path: /api/onboarding
+      methods: [GET]
+      kind: http
+    - path: /api/workspaces
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/new
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/search
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/workspace-chats/:id
+      methods: [PUT]
+      kind: http
+    - path: /api/workspace/:slug
+      methods: [GET, DELETE]
+      kind: http
+    - path: /api/workspace/:slug/update
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/llm-capabilities
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/:slug/is-agent-command-available
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/:slug/suggested-messages
+      methods: [GET, POST]
+      kind: http
+    - path: /api/workspace/:slug/prompt-history
+      methods: [GET, DELETE]
+      kind: http
+    - path: /api/workspace/:slug/prompt-history/:id
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/chats
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/:slug/stream-chat
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/update-chat
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/delete-chats
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/delete-edited-chats
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/chat-feedback/:chatId
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/tts/:chatId
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/:slug/upload
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/upload-and-embed
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/remove-and-unembed
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/update-embeddings
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/update-pin
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/reset-vector-db
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/embed-progress
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/:slug/embed-queue
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/parsed-files
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/:slug/parse
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/delete-parsed-files
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/embed-parsed-file/:fileId
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/move-parsed-files
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/threads
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/:slug/thread/new
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/thread/fork
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/thread-bulk-delete
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/thread/:threadSlug
+      methods: [DELETE]
+      kind: http
+    - path: /api/workspace/:slug/thread/:threadSlug/chats
+      methods: [GET]
+      kind: http
+    - path: /api/workspace/:slug/thread/:threadSlug/stream-chat
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/thread/:threadSlug/update
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/thread/:threadSlug/update-chat
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/thread/:threadSlug/delete-edited-chats
+      methods: [DELETE]
+      kind: http
+    - path: /api/document/create-folder
+      methods: [POST]
+      kind: http
+    - path: /api/document/move-files
+      methods: [POST]
+      kind: http
+    - path: /api/image-generation/generated-images/:filename
+      methods: [GET]
+      kind: http
+    - path: /api/agent-invocation/:uuid
+      kind: websocket
 local_development:
   electron:
     host_source_directory: src-electron
@@ -38,12 +217,68 @@ storage_policy:
     - path_pattern: AnythingLLM workspace under the Nimi Electron host profile
       purpose: Workspace SQLite database, document uploads and extracted text, chat history and local vector indexes
       expected_size_band: Determined by document and index sizes
+build:
+  output_dir: dist-web
+  build_command: pnpm run build:web
+  test_command: pnpm run test:app
+  targets:
+    windows-x86_64:
+      payload_path: dist-electron-package/anything-llm-shell-win32-x64
+      runtime_entry: payload/anything-llm-shell.exe
+      build_command: pnpm run build:electron:production
+    macos-aarch64:
+      payload_path: dist-electron-package/anything-llm-shell-darwin-arm64
+      runtime_entry: payload/anything-llm-shell.app/Contents/MacOS/anything-llm-shell
+      build_command: pnpm run build:electron:production
 metadata:
-  summary: Organize documents in workspaces and ask questions with source citations.
   icon: assets/app-icon.png
   author: Timothy Carambat (Mintplex Labs) and AnythingLLM contributors
   homepage_url: https://github.com/nimiplatform/anything-llm
   support_url: https://github.com/nimiplatform/anything-llm/issues
+  storefront:
+    schema_version: 2
+    default_locale: en
+    primary_genre: research-learning
+    secondary_genres: []
+    tag_ids: [research, text, local-first]
+    brand: { accent_color: '#14675C', surface_tone: dark }
+    locales:
+      en:
+        tagline: Ask your documents and check the sources
+        highlights:
+          - { id: sources, title: Check a citation, description: Open the source list beside an answer to inspect the material used., showcase_id: cited-answer }
+          - { id: models, title: Choose your models, description: Configure text generation and embedding for your workspace., showcase_id: models }
+      zh:
+        tagline: 向资料提问，回到原文核对
+        introduction_file: NIMI_APP.zh.md
+        highlights:
+          - { id: sources, title: 查看回答出处, description: 展开来源列表，核对回答采用的文档和段落。, showcase_id: cited-answer }
+          - { id: models, title: 选择工作区模型, description: 为文本生成和资料嵌入分别配置模型。, showcase_id: models }
+    media:
+      capsule_wide:
+        default: assets/storefront/capsule.webp
+        alt: { en: AnythingLLM beside a drawer of reference cards, zh: AnythingLLM 标志与资料卡片抽屉 }
+      hero_banner:
+        default: assets/storefront/hero.webp
+        alt: { en: A reading lamp illuminates a green reference drawer with amber index tabs, zh: 阅读灯照亮墨绿色资料抽屉与琥珀色索引标签 }
+        focal_point: { x: 0.78, y: 0.57 }
+      showcase:
+        - id: cited-answer
+          kind: poster
+          target_carrier: hosted-web
+          is_fictional_sample: true
+          default: assets/storefront/cited-answer.webp
+          title: { en: Trace an answer to its source, zh: 核对回答的文档来源 }
+          caption: { en: A sample library question returns opening hours and borrowing details with two source files., zh: 在示例图书室工作区提问，查看开馆时间、借阅暗号和两份来源文件。 }
+          alt: { en: A workspace answer with its reference documents open on the right, zh: 工作区问答右侧展开了两份引用资料 }
+        - id: models
+          kind: poster
+          target_carrier: all
+          is_fictional_sample: false
+          default: assets/storefront/model-settings.webp
+          title: { en: Set the models for your workspace, zh: 配置工作区模型 }
+          caption: { en: Review the active text and embedding choices or apply the models selected on your PC., zh: 核对文本与嵌入模型，或应用主电脑上已选的本机模型。 }
+          alt: { en: AnythingLLM model settings showing text generation and embedding options, zh: 模型设置中显示文本生成与嵌入等能力的当前选择 }
 safety_profile:
   intended_audience: general
   content_descriptors: [unmoderated-shared-content]
