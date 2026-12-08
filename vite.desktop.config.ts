@@ -1,6 +1,4 @@
 import path from 'node:path';
-import { readFileSync } from 'node:fs';
-import { parse } from 'yaml';
 import { createRequire } from 'node:module';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -9,25 +7,6 @@ import { nimiAppVitePlugin } from '@nimiplatform/app-tools/vite';
 const appRoot = import.meta.dirname;
 const root = path.join(appRoot, 'frontend');
 const fromFrontend = createRequire(path.join(root, 'package.json'));
-const manifest = parse(readFileSync(new URL('./nimi.app.yaml', import.meta.url), 'utf8'));
-
-const desktopBootstrap = {
-  appId: manifest.app_id,
-  slug: manifest.public_slug,
-  displayName: manifest.locales?.en?.display_name ?? 'AnythingLLM',
-  description: manifest.locales?.en?.summary ?? '',
-  surfaceTone: manifest.surface_tone ?? 'dark',
-  accessMode: manifest.access_mode === 'guest-preview' ? 'guest-preview' : 'auth-required',
-  carrier: 'native',
-  aiSlots: (manifest.ai_slots ?? []).map((slot: Record<string, unknown>) => ({
-    slotId: slot.slot_id,
-    capabilityContract: slot.capability_contract,
-    ...(slot.label !== undefined ? { label: slot.label } : {}),
-    ...(slot.description !== undefined ? { description: slot.description } : {}),
-    ...(slot.required !== undefined ? { required: slot.required } : {}),
-    ...(slot.local_only !== undefined ? { localOnly: slot.local_only } : {}),
-  })),
-};
 
 // The upstream theme uses Tailwind 3 plugins and a dynamic color safelist.
 // Compile that entry with its own configuration.
@@ -58,7 +37,6 @@ export function rendererConfig(
     define: {
       'import.meta.env.VITE_NIMI_PERSONAL_APP': 'true',
       'import.meta.env.VITE_NIMI_CARRIER': JSON.stringify(carrier),
-      __ANYTHINGLLM_DESKTOP_BOOTSTRAP__: JSON.stringify(desktopBootstrap),
     },
     base: './',
     plugins: [
