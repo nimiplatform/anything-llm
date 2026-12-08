@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from "react";
+import React, { useState, useEffect, useCallback, memo } from "react";
 import { createPortal } from "react-dom";
 import { X } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
@@ -7,12 +7,13 @@ import Workspace from "../../../models/workspace";
 import System from "../../../models/system";
 import { isMobileOnly } from "react-device-detect";
 import useUser from "../../../hooks/useUser";
-import DocumentSettings from "./Documents";
+import DocumentSettings, { WebWorkspaceDocuments } from "./Documents";
 import DataConnectors from "./DataConnectors";
 import { EmbeddingProgressProvider } from "@/EmbeddingProgressContext";
 import { useModalEscape } from "@/hooks/useModalEscape";
 
 const noop = () => {};
+const webWorkspace = import.meta.env.VITE_NIMI_CARRIER === "web";
 const ManageWorkspace = ({ hideModal = noop, providedSlug = null }) => {
   const { slug } = useParams();
   const { user } = useUser();
@@ -21,6 +22,7 @@ const ManageWorkspace = ({ hideModal = noop, providedSlug = null }) => {
   const [selectedTab, setSelectedTab] = useState("documents");
 
   useEffect(() => {
+    if (webWorkspace) return;
     async function getSettings() {
       const _settings = await System.keys();
       setSettings(_settings ?? {});
@@ -28,15 +30,17 @@ const ManageWorkspace = ({ hideModal = noop, providedSlug = null }) => {
     getSettings();
   }, []);
 
-  useEffect(() => {
-    async function fetchWorkspace() {
-      const workspace = await Workspace.bySlug(providedSlug ?? slug);
-      setWorkspace(workspace);
-    }
-    fetchWorkspace();
+  const fetchWorkspace = useCallback(async () => {
+    setWorkspace(await Workspace.bySlug(providedSlug ?? slug));
   }, [providedSlug, slug]);
+  useEffect(() => {
+    void fetchWorkspace();
+  }, [fetchWorkspace]);
 
   if (!workspace) return null;
+  const webDocuments = webWorkspace && (
+    <WebWorkspaceDocuments workspace={workspace} refresh={fetchWorkspace} />
+  );
 
   // Portaled because the mobile sidebar drawer that opens this is transformed,
   // which would otherwise trap a fixed full-screen sheet inside it.
@@ -57,7 +61,9 @@ const ManageWorkspace = ({ hideModal = noop, providedSlug = null }) => {
           </button>
         </div>
         <EmbeddingProgressProvider>
-          <DocumentSettings workspace={workspace} variant="mobile" />
+          {webDocuments || (
+            <DocumentSettings workspace={workspace} variant="mobile" />
+          )}
         </EmbeddingProgressProvider>
       </div>,
       document.getElementById("root")
@@ -73,13 +79,14 @@ const ManageWorkspace = ({ hideModal = noop, providedSlug = null }) => {
             <button
               onClick={hideModal}
               type="button"
+              aria-label="Close"
               className="z-29 border-none bg-transparent rounded-lg text-sm p-1.5 ml-auto inline-flex items-center text-zinc-50 light:text-slate-900 hover:bg-zinc-800 light:hover:bg-slate-100 transition-colors duration-200"
             >
               <X size={20} weight="bold" />
             </button>
           </div>
 
-          {user?.role !== "default" && (
+          {!webWorkspace && user?.role !== "default" && (
             <ModalTabSwitcher
               selectedTab={selectedTab}
               setSelectedTab={setSelectedTab}
@@ -88,7 +95,7 @@ const ManageWorkspace = ({ hideModal = noop, providedSlug = null }) => {
 
           {selectedTab === "documents" ? (
             <EmbeddingProgressProvider>
-              <DocumentSettings workspace={workspace} />
+              {webDocuments || <DocumentSettings workspace={workspace} />}
             </EmbeddingProgressProvider>
           ) : (
             <DataConnectors workspace={workspace} systemSettings={settings} />

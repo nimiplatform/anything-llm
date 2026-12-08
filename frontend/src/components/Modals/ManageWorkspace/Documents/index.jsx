@@ -7,8 +7,82 @@ import Directory from "./Directory";
 import WorkspaceDirectory from "./WorkspaceDirectory";
 import useDocumentPicker from "./hooks/useDocumentPicker";
 import { useWorkspaceEmbeddingProgress } from "@/EmbeddingProgressContext";
+import { safeJsonParse } from "@/utils/request";
 
 const UPLOAD_FOLDER = "custom-documents";
+
+export function WebWorkspaceDocuments({ workspace, refresh }) {
+  const { t } = useTranslation();
+  const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const folders = new Map();
+  for (const row of workspace.documents) {
+    const [folder, name] = row.docpath.split("/");
+    const meta = safeJsonParse(row.metadata, {});
+    if (!folders.has(folder))
+      folders.set(folder, { name: folder, type: "folder", items: [] });
+    folders.get(folder).items.push({
+      id: row.docId,
+      name,
+      title: meta.title || row.filename,
+      published: meta.published,
+      pinnedWorkspaces: row.pinned ? [workspace.id] : [],
+    });
+  }
+  async function upload(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setMessage(`${t("common.saving")} ${file.name}`);
+    setBusy(true);
+    try {
+      const result = await Workspace.uploadAndEmbedFile(workspace.slug, data);
+      if (!result.response.ok || !result.data.success)
+        throw new Error(result.data.error || result.response.statusText);
+      form.reset();
+      setFile(null);
+      await refresh();
+    } catch (error) {
+      showToast(error.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="flex flex-col gap-4 p-4 text-theme-text-primary">
+      <form className="flex flex-wrap items-center gap-3" onSubmit={upload}>
+        <label>
+          {t("connectors.directory.upload-files")}{" "}
+          <input
+            type="file"
+            name="file"
+            required
+            disabled={busy}
+            onChange={(e) => setFile(e.target.files[0])}
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={busy || !file}
+          className="rounded-lg px-3 py-2 bg-zinc-700 text-white disabled:opacity-50"
+        >
+          {t("connectors.directory.save_embed")}
+        </button>
+      </form>
+      <WorkspaceDirectory
+        workspace={workspace}
+        files={{ items: [...folders.values()] }}
+        loading={busy}
+        loadingMessage={message}
+        setLoadingMessage={setMessage}
+        setLoading={setBusy}
+        fetchKeys={refresh}
+        movedItems={[]}
+      />
+    </div>
+  );
+}
 
 /**
  * @param {Object} props
