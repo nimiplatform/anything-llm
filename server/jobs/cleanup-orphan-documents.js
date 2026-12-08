@@ -1,3 +1,4 @@
+require("../utils/nimi/bridgeClient").captureAndScrubNimiAiEnv();
 const fs = require("fs");
 const path = require("path");
 const { default: slugify } = require("slugify");

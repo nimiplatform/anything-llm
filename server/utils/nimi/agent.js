@@ -1,6 +1,7 @@
 const Provider = require("../agents/aibitat/providers/ai-provider");
-const { execute } = require("./model");
-const { messageForRuntime } = require("./messages");
+const { createChatCompletion } = require("./bridgeClient");
+const { messageForOpenAI } = require("./messages");
+const { NimiLLM } = require("./provider");
 
 const workspaceTools = new Set([
   "rag-memory", "document-summarizer", "chat-history", "create-chart", "generate-image", "request-user-input",
@@ -13,17 +14,42 @@ const interactiveToolsWithApproval = new Set([
   "filesystem-edit-file", "filesystem-move-file", "filesystem-write-text-file",
 ]);
 
-function toolCompletion(call, items, active) {
-  if (!active.some(fn => fn.name === call.name)) throw new Error("The model requested an unavailable workspace tool.");
-  return { functionCall: { ...call, outputItems: items }, textResponse: null };
+function parseToolCallArguments(rawArgs) {
+  if (rawArgs && typeof rawArgs === "object" && !Array.isArray(rawArgs)) return rawArgs;
+  if (typeof rawArgs === "string" && rawArgs.trim()) {
+    try {
+      const parsed = JSON.parse(rawArgs);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch {
+      // fall through to empty object
+    }
+  }
+  return {};
+}
+
+function toolCompletion(call, toolCalls, assistantContent, active) {
+  const name = call.function?.name ?? call.name;
+  if (!active.some((fn) => fn.name === name)) {
+    throw new Error("The model requested an unavailable workspace tool.");
+  }
+  return {
+    functionCall: {
+      id: call.id,
+      name,
+      arguments: parseToolCallArguments(call.function?.arguments ?? call.arguments),
+      outputToolCalls: toolCalls,
+      assistantContent,
+    },
+    textResponse: null,
+  };
 }
 
 class NimiAgent extends Provider {
   providerTag = "nimi";
-  model = "Nimi";
+  model = "main";
 
   async supportsNativeToolCalling() {
-    return (await execute({ type: "workspace-text-options" }, this.abortSignal)).tools;
+    return NimiLLM.isMainTextReady({ signal: this.abortSignal });
   }
 
   async invokeWorkspaceTool(host, fn, args) {
@@ -40,42 +66,93 @@ class NimiAgent extends Provider {
 
   async complete(messages, functions = []) {
     const active = functions;
-    if (active.length > 64) throw new Error("This turn has more than 64 tools. Enable intelligent skill selection or select fewer tools.");
+    if (active.length > 64) {
+      throw new Error("This turn has more than 64 tools. Enable intelligent skill selection or select fewer tools.");
+    }
+
     const transcript = [];
     let turn;
     for (const message of messages) {
       if (message.role === "function") {
         const previous = message.originalFunctionCall;
-        const outputs = previous?.outputItems;
-        if (!previous?.id || !outputs) throw new Error("Missing model turn for the workspace tool result.");
-        const calls = outputs.filter(item => item.type === "tool-call").map(item => item.toolCall);
-        if (turn?.first !== calls[0]?.id) {
-          if (turn?.remaining.length) throw new Error("A workspace tool result is missing.");
-          const assistant = { role: "assistant", text: "", turnItems: outputs.map(output => ({ type: "output", output })) };
-          transcript.push(assistant);
-          turn = { first: calls[0]?.id, remaining: [...calls], assistant, outputs };
+        const toolCalls = previous?.outputToolCalls;
+        if (!previous?.id || !Array.isArray(toolCalls) || toolCalls.length === 0) {
+          throw new Error("Missing model turn for the workspace tool result.");
         }
-        if (turn.remaining[0]?.id !== previous.id) throw new Error("Unexpected workspace tool result order.");
+        if (turn?.first !== toolCalls[0]?.id) {
+          if (turn?.remaining.length) throw new Error("A workspace tool result is missing.");
+          transcript.push({
+            role: "assistant",
+            content: previous.assistantContent ?? null,
+            tool_calls: toolCalls,
+          });
+          turn = {
+            first: toolCalls[0]?.id,
+            remaining: [...toolCalls],
+            toolCalls,
+            assistantContent: previous.assistantContent ?? null,
+          };
+        }
+        if (turn.remaining[0]?.id !== previous.id) {
+          throw new Error("Unexpected workspace tool result order.");
+        }
         turn.remaining.shift();
-        turn.assistant.turnItems.push({ type: "tool-result", toolResult: { toolCallId: previous.id, toolName: message.name, result: message.content } });
+        transcript.push({
+          role: "tool",
+          tool_call_id: previous.id,
+          name: message.name,
+          content: typeof message.content === "string" ? message.content : JSON.stringify(message.content ?? ""),
+        });
         continue;
       }
-      const turnMessage = messageForRuntime(message);
-      if (turnMessage.text || turnMessage.parts?.length) transcript.push(turnMessage);
+      const openAiMessage = messageForOpenAI(message);
+      if (openAiMessage) transcript.push(openAiMessage);
     }
+
     // AnythingLLM executes one handler at a time. Drain the completed model turn
     // through its ordinary abort, permission and tool-count checks before asking again.
-    if (turn?.remaining.length) return toolCompletion(turn.remaining[0], turn.outputs, active);
-    const spec = { type: "text-generate", messages: transcript };
-    if (active.length) spec.tools = active.map(fn => ({ type: "function", name: fn.name, description: fn.description, inputSchema: fn.parameters }));
-    const output = await execute(spec, this.abortSignal);
-    const calls = output.items.filter(i => i.type === "tool-call");
-    if (calls.length) {
-      if (output.finishReason !== "tool-calls") throw new Error("Tool requests ended with " + output.finishReason + " before execution.");
-      return toolCompletion(calls[0].toolCall, output.items, active);
+    if (turn?.remaining.length) {
+      return toolCompletion(turn.remaining[0], turn.toolCalls, turn.assistantContent, active);
     }
-    if (!["stop", "length"].includes(output.finishReason)) throw new Error("Workspace response interrupted.");
-    return { functionCall: null, textResponse: output.items.filter(i => i.type === "text").map(i => i.text).join("") };
+
+    const payload = {
+      model: "main",
+      messages: transcript,
+      stream: false,
+    };
+    if (active.length > 0) {
+      payload.tools = active.map((fn) => ({
+        type: "function",
+        function: {
+          name: fn.name,
+          description: fn.description,
+          parameters: fn.parameters,
+        },
+      }));
+    }
+
+    const result = await createChatCompletion(payload, {
+      slotId: "main",
+      signal: this.abortSignal,
+    });
+    const choice = result?.choices?.[0];
+    if (!choice) throw new Error("Workspace response interrupted.");
+
+    const toolCalls = Array.isArray(choice.message?.tool_calls) ? choice.message.tool_calls : [];
+    if (toolCalls.length > 0) {
+      if (choice.finish_reason !== "tool_calls") {
+        throw new Error("Tool requests ended with " + choice.finish_reason + " before execution.");
+      }
+      return toolCompletion(toolCalls[0], toolCalls, choice.message?.content ?? null, active);
+    }
+    if (!["stop", "length"].includes(choice.finish_reason)) {
+      throw new Error("Workspace response interrupted.");
+    }
+    return {
+      functionCall: null,
+      textResponse: typeof choice.message?.content === "string" ? choice.message.content : "",
+    };
   }
 }
+
 module.exports = NimiAgent;

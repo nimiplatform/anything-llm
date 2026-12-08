@@ -1,3 +1,4 @@
+require("../utils/nimi/bridgeClient").captureAndScrubNimiAiEnv();
 /**
  * Embedding Worker
  *

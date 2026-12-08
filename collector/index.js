@@ -2,6 +2,10 @@ process.env.NODE_ENV === "development"
   ? require("dotenv").config({ path: `.env.${process.env.NODE_ENV}` })
   : require("dotenv").config();
 
+if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") {
+  require("../server/utils/nimi/bridgeClient").captureAndScrubNimiAiEnv();
+}
+
 require("./utils/logger")();
 const express = require("express");
 const bodyParser = require("body-parser");

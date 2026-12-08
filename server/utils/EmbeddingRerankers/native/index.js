@@ -231,10 +231,17 @@ class NativeEmbeddingReranker {
   async rerank(query, documents, options = { topK: 4 }) {
     if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") {
       if (!documents.length) return [];
-      const { execute } = require("../../nimi/model");
-      const output = await execute({ type: "text-rerank", query, documents: documents.map(row => row.text) });
-      return output.results.slice(0, options.topK).map(({ index, relevanceScore }) => ({
-        ...documents[index], rerank_corpus_id: index, rerank_score: relevanceScore,
+      const { createRerank } = require("../../nimi/bridgeClient");
+      const results = await createRerank({
+        query,
+        documents: documents.map((row) => row.text),
+        topN: options.topK,
+        slotId: "rerank",
+      });
+      return results.slice(0, options.topK).map(({ index, relevance_score }) => ({
+        ...documents[index],
+        rerank_corpus_id: index,
+        rerank_score: relevance_score,
       }));
     }
     await this.initClient();

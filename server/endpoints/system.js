@@ -621,6 +621,13 @@ function systemEndpoints(app) {
     [validatedRequest],
     async (request, response) => {
       try {
+        if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") {
+          response.status(403).json({
+            success: false,
+            error: "Instance password is managed by your Nimi account.",
+          });
+          return;
+        }
         // Cannot update password in multi - user mode.
         if (multiUserMode(response)) {
           response.sendStatus(401).end();
@@ -667,6 +674,13 @@ function systemEndpoints(app) {
     [validatedRequest],
     async (request, response) => {
       try {
+        if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") {
+          response.status(403).json({
+            success: false,
+            error: "Multi-user mode is disabled in Nimi personal workspace mode.",
+          });
+          return;
+        }
         if (response.locals.multiUserMode) {
           response.status(200).json({
             success: false,

@@ -473,9 +473,12 @@ const SystemSettings = {
       // --------------------------------------------------------
       // General Settings
       // --------------------------------------------------------
-      RequiresAuth: !!process.env.AUTH_TOKEN,
-      AuthToken: !!process.env.AUTH_TOKEN,
-      JWTSecret: !!process.env.JWT_SECRET,
+      RequiresAuth:
+        process.env.ANYTHINGLLM_NIMI_WORKER === "1" ? false : !!process.env.AUTH_TOKEN,
+      AuthToken:
+        process.env.ANYTHINGLLM_NIMI_WORKER === "1" ? false : !!process.env.AUTH_TOKEN,
+      JWTSecret:
+        process.env.ANYTHINGLLM_NIMI_WORKER === "1" ? false : !!process.env.JWT_SECRET,
       StorageDir: process.env.STORAGE_DIR,
       MultiUserMode: await this.isMultiUserMode(),
       MemoryEnabled: await this.memoriesEnabled(),
@@ -768,6 +771,8 @@ const SystemSettings = {
   },
 
   isMultiUserMode: async function () {
+    // Locked decision 3A: Nimi personal workspace mode runs single-user only.
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") return false;
     try {
       const setting = await this.get({ label: "multi_user_mode" });
       return setting?.value === "true";

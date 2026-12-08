@@ -49,6 +49,11 @@ async function eagerLoadContextWindows() {
       await LlmmanLLM.cacheContextWindows(true);
       log("llmman");
       break;
+    case "nimi":
+      const { NimiLLM } = require("../nimi/provider");
+      await NimiLLM.cacheContextWindows(true);
+      log("Nimi");
+      break;
   }
 }
 

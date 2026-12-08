@@ -131,11 +131,18 @@ class BackgroundService {
       runJobsAs: "process",
     });
     if (process.env.ANYTHINGLLM_NIMI_WORKER === "1") {
-      const { bindModelWorker } = require("../nimi/model");
-      this.bree.on("worker created", name => {
-        if (name === "extract-memories" || name === "sync-watched-documents" || /^run-scheduled-job-\d+$/.test(name))
-          bindModelWorker(this.bree.workers.get(name));
-      });
+      const { withTrustedWorkerNimiEnv } = require("../nimi/bridgeClient");
+      const originalCreateWorker = this.bree.createWorker.bind(this.bree);
+      this.bree.createWorker = (filename, options) => {
+        const jobName = options?.workerData?.job?.name || "";
+        const trustedJob =
+          jobName === "extract-memories" ||
+          jobName === "sync-watched-documents" ||
+          /^run-scheduled-job-\d+$/.test(jobName) ||
+          /^embedding-worker-\d+$/.test(jobName);
+        if (!trustedJob) return originalCreateWorker(filename, options);
+        return withTrustedWorkerNimiEnv(() => originalCreateWorker(filename, options));
+      };
     }
     this.graceful = new Graceful({ brees: [this.bree], logger: this.logger });
     this.graceful.listen();

@@ -1,3 +1,4 @@
+require("../utils/nimi/bridgeClient").captureAndScrubNimiAiEnv();
 const { Document } = require("../models/documents.js");
 const { DocumentSyncQueue } = require("../models/documentSyncQueue.js");
 const { DocumentVectors } = require("../models/vectors.js");

@@ -1,10 +1,15 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
-const { execute } = require("./model");
+const { createImage, createSpeech, createTranscription } = require("./bridgeClient");
 
 async function transcribeWav(bytes) {
-  const result = await execute({ type: "speech-transcribe", bytes, mimeType: "audio/wav" });
+  const result = await createTranscription({
+    bytes,
+    mimeType: "audio/wav",
+    filename: "audio.wav",
+    slotId: "transcribe",
+  });
   return result.text;
 }
 
@@ -21,17 +26,30 @@ class NimiWhisper {
     try {
       await new FFMPEGWrapper().convertAudioToWav(file, output);
       return { content: await transcribeWav(await fs.readFile(output)), error: null };
-    } finally { await fs.rm(output, { force: true }); }
+    } finally {
+      await fs.rm(output, { force: true });
+    }
   }
 }
 
 async function generateImage({ prompt, size, signal, images = [] }) {
-  const media = await execute({ type: "image-generate", prompt, size, images }, signal);
-  const buffer = media.mimeType === "image/png" ? media.bytes : await require("sharp")(media.bytes).png().toBuffer();
+  const media = await createImage({ prompt, size, images, slotId: "image", signal });
+  const buffer = media.mimeType === "image/png"
+    ? media.bytes
+    : await require("sharp")(media.bytes).png().toBuffer();
   return { buffer };
 }
+
 const imageGenerator = { generateImage, editImage: generateImage };
+
 async function ttsBuffer(text) {
-  return (await execute({ type: "speech-synthesize", text })).bytes;
+  const { bytes } = await createSpeech({
+    input: text,
+    voice: "default",
+    responseFormat: "mp3",
+    slotId: "speech",
+  });
+  return bytes;
 }
+
 module.exports = { transcribe, ttsBuffer, NimiWhisper, imageGenerator };

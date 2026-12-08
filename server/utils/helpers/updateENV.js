@@ -1536,13 +1536,31 @@ async function validatePGVectorTableName(key, prevValue, nextValue) {
 // read from an ENV file as this seems to be a complicating step for many so allowing people to write
 // to the process will at least alleviate that issue. It does not perform comprehensive validity checks or sanity checks
 // and is simply for debugging when the .env not found issue many come across.
+const NIMI_LOCKED_ENV_KEYS = new Set([
+  "LLM_PROVIDER",
+  "EMBEDDING_ENGINE",
+  "STT_PROVIDER",
+  "TTS_PROVIDER",
+  "IMAGE_GEN_PROVIDER",
+  "WHISPER_PROVIDER",
+  "AUTH_TOKEN",
+  "JWT_SECRET",
+]);
+
 async function updateENV(newENVs = {}, force = false, userId = null) {
   let error = "";
   const runAfterAll = [];
   const validKeys = Object.keys(KEY_MAPPING);
-  const ENV_KEYS = Object.keys(newENVs).filter(
-    (key) => validKeys.includes(key) && !/^\*+$/.test(newENVs[key]) // strip out answers where the value is all asterisks (masked placeholder)
-  );
+  const nimiWorker = process.env.ANYTHINGLLM_NIMI_WORKER === "1";
+  const ENV_KEYS = Object.keys(newENVs).filter((key) => {
+    if (nimiWorker && /^NIMI_AI_/i.test(key)) return false;
+    if (!validKeys.includes(key) || /^\*+$/.test(newENVs[key])) return false;
+    const mappedEnvKey = KEY_MAPPING[key]?.envKey;
+    if (nimiWorker && (NIMI_LOCKED_ENV_KEYS.has(mappedEnvKey) || /^NIMI_AI_/i.test(String(mappedEnvKey || "")))) {
+      return false;
+    }
+    return true;
+  });
   const newValues = {};
 
   for (const key of ENV_KEYS) {
@@ -1738,6 +1756,7 @@ function dumpENV() {
   }
 
   for (const key of protectedKeys) {
+    if (process.env.ANYTHINGLLM_NIMI_WORKER === "1" && /^NIMI_AI_/i.test(key)) continue;
     const envValue = process.env?.[key] || null;
     if (!envValue) continue;
     frozenEnvs[key] = process.env?.[key] || null;

@@ -370,11 +370,13 @@ class MCPHypervisor {
 
   /**
    * Build the MCP server environment variables - ensures proper PATH and NODE_PATH
-   * inheritance across all platforms and deployment scenarios.
+   * inheritance across all platforms and deployment scenarios, while strictly
+   * stripping all NIMI_AI_* credentials before spawning third-party stdio MCP servers.
    * @param {Object} server - The server definition
    * @returns {Promise<{env: { [key: string]: string } | {}}}> - The environment variables
    */
   async #buildMCPServerENV(server) {
+    const { scrubNimiAiEnvFromObject } = require("../../nimi/bridgeClient");
     const shellEnv = await patchShellEnvironmentPath();
     let baseEnv = {
       PATH:
@@ -398,19 +400,29 @@ class MCPHypervisor {
       };
     }
 
+    scrubNimiAiEnvFromObject(baseEnv);
+
     // No custom environment specified - return base environment
     if (!server?.env || Object.keys(server.env).length === 0) {
       return { env: baseEnv };
     }
 
-    // Merge user-specified environment with base environment
-    // User environment takes precedence over defaults
-    return {
-      env: {
-        ...baseEnv,
-        ...server.env,
-      },
+    // Merge user-specified environment with base environment, then scrub again
+    // so NIMI_AI_* credentials can never be leaked to third-party stdio MCP children.
+    const mergedEnv = {
+      ...baseEnv,
+      ...server.env,
     };
+    scrubNimiAiEnvFromObject(mergedEnv);
+    return { env: mergedEnv };
+  }
+
+  /**
+   * Public test hook delegating to #buildMCPServerENV for security verification.
+   * @param {Object} server
+   */
+  async buildMCPServerENV(server) {
+    return this.#buildMCPServerENV(server);
   }
 
   /**

@@ -1,3 +1,4 @@
+require("../utils/nimi/bridgeClient").captureAndScrubNimiAiEnv();
 const { log, conclude } = require("./helpers/index.js");
 const { WorkspaceChats } = require("../models/workspaceChats.js");
 const { ScheduledJobRun } = require("../models/scheduledJobRun.js");

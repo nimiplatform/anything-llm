@@ -11,9 +11,10 @@ async function validatedRequest(request, response, next) {
   if (multiUserMode)
     return await validateMultiUserRequest(request, response, next);
 
-  // When in development passthrough auth token for ease of development.
-  // Or if the user simply did not set an Auth token or JWT Secret
+  // When in Nimi personal workspace mode (3A), development, or without an Auth token / JWT Secret,
+  // bypass legacy standalone password checks (Nimi owns account & tunnel authentication).
   if (
+    process.env.ANYTHINGLLM_NIMI_WORKER === "1" ||
     process.env.NODE_ENV === "development" ||
     !process.env.AUTH_TOKEN ||
     !process.env.JWT_SECRET
