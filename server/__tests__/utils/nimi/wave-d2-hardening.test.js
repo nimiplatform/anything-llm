@@ -117,6 +117,8 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
         "cleanup-generated-files.js",
         "cleanup-generated-images.js",
         "cleanup-orphan-documents.js",
+        "cleanup-tts-audio.js",
+        "optimize-lancedb.js",
         "embedding-worker.js",
         "extract-memories.js",
         "handle-telegram-chat.js",

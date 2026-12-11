@@ -2,10 +2,11 @@ import "regenerator-runtime/runtime.js";
 import React from "react";
 import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from "react-router-dom";
 import App from "@/App.jsx";
+import { PERMISSIONS } from "@/utils/permissions";
 import NimiModelSettings from "@/components/NimiModelSettings";
 import PrivateRoute, {
   AdminRoute,
-  ManagerRoute,
+  PermissionRoute,
   SingleUserRoute,
 } from "@/components/PrivateRoute";
 import Login from "@/pages/Login";
@@ -49,7 +50,7 @@ const router = createRouter([
           const { default: WorkspaceSettings } = await import(
             "@/pages/WorkspaceSettings"
           );
-          return { element: <ManagerRoute Component={WorkspaceSettings} /> };
+          return { element: <PermissionRoute Component={WorkspaceSettings} permission={[ PERMISSIONS.workspacesManage, PERMISSIONS.workspacesMembers, ]} /> };
         },
       },
       {
@@ -81,7 +82,7 @@ const router = createRouter([
           const { default: GeneralLLMPreference } = await import(
             "@/pages/GeneralSettings/LLMPreference"
           );
-          return { element: <AdminRoute Component={GeneralLLMPreference} /> };
+          return { element: <PermissionRoute Component={GeneralLLMPreference} permission={PERMISSIONS.aiProvidersManage} /> };
         },
       },
       {
@@ -92,7 +93,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/TranscriptionPreference"
           );
           return {
-            element: <AdminRoute Component={GeneralTranscriptionPreference} />,
+            element: <PermissionRoute Component={GeneralTranscriptionPreference} permission={PERMISSIONS.aiProvidersManage} />,
           };
         },
       },
@@ -104,7 +105,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/AudioPreference"
           );
           return {
-            element: <AdminRoute Component={GeneralAudioPreference} />,
+            element: <PermissionRoute Component={GeneralAudioPreference} permission={PERMISSIONS.aiProvidersManage} />,
           };
         },
       },
@@ -116,7 +117,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/EmbeddingPreference"
           );
           return {
-            element: <AdminRoute Component={GeneralEmbeddingPreference} />,
+            element: <PermissionRoute Component={GeneralEmbeddingPreference} permission={PERMISSIONS.aiProvidersManage} />,
           };
         },
       },
@@ -128,7 +129,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/ImageGenerationPreference"
           );
           return {
-            element: <AdminRoute Component={ImageGenerationPreference} />,
+            element: <PermissionRoute Component={ImageGenerationPreference} permission={PERMISSIONS.aiProvidersManage} />,
           };
         },
       },
@@ -139,7 +140,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/EmbeddingTextSplitterPreference"
           );
           return {
-            element: <AdminRoute Component={EmbeddingTextSplitterPreference} />,
+            element: <PermissionRoute Component={EmbeddingTextSplitterPreference} permission={PERMISSIONS.aiProvidersManage} />,
           };
         },
       },
@@ -150,7 +151,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/VectorDatabase"
           );
           return {
-            element: <AdminRoute Component={GeneralVectorDatabase} />,
+            element: <PermissionRoute Component={GeneralVectorDatabase} permission={PERMISSIONS.aiProvidersManage} />,
           };
         },
       },
@@ -158,7 +159,7 @@ const router = createRouter([
         path: "/settings/agents",
         lazy: async () => {
           const { default: AdminAgents } = await import("@/pages/Admin/Agents");
-          return { element: <AdminRoute Component={AdminAgents} /> };
+          return { element: <PermissionRoute Component={AdminAgents} permission={PERMISSIONS.agentSkillsManage} /> };
         },
       },
       {
@@ -169,7 +170,7 @@ const router = createRouter([
           );
           return {
             element: (
-              <AdminRoute Component={AgentBuilder} hideUserMenu={true} />
+              <PermissionRoute Component={AgentBuilder} permission={PERMISSIONS.agentSkillsManage} hideUserMenu={true} />
             ),
           };
         },
@@ -182,7 +183,7 @@ const router = createRouter([
           );
           return {
             element: (
-              <AdminRoute Component={AgentBuilder} hideUserMenu={true} />
+              <PermissionRoute Component={AgentBuilder} permission={PERMISSIONS.agentSkillsManage} hideUserMenu={true} />
             ),
           };
         },
@@ -191,7 +192,7 @@ const router = createRouter([
         path: "/settings/event-logs",
         lazy: async () => {
           const { default: AdminLogs } = await import("@/pages/Admin/Logging");
-          return { element: <AdminRoute Component={AdminLogs} /> };
+          return { element: <PermissionRoute Component={AdminLogs} permission={PERMISSIONS.eventLogsManage} /> };
         },
       },
       {
@@ -200,7 +201,7 @@ const router = createRouter([
           const { default: ChatEmbedWidgets } = await import(
             "@/pages/GeneralSettings/ChatEmbedWidgets"
           );
-          return { element: <AdminRoute Component={ChatEmbedWidgets} /> };
+          return { element: <PermissionRoute Component={ChatEmbedWidgets} permission={PERMISSIONS.embedsManage} /> };
         },
       },
       // Manager routes
@@ -210,7 +211,7 @@ const router = createRouter([
           const { default: GeneralSecurity } = await import(
             "@/pages/GeneralSettings/Security"
           );
-          return { element: <ManagerRoute Component={GeneralSecurity} /> };
+          return { element: <PermissionRoute Component={GeneralSecurity} permission={PERMISSIONS.customizationManage} /> };
         },
       },
       {
@@ -228,7 +229,7 @@ const router = createRouter([
           const { default: InterfaceSettings } = await import(
             "@/pages/GeneralSettings/Settings/Interface"
           );
-          return { element: <ManagerRoute Component={InterfaceSettings} /> };
+          return { element: <PermissionRoute Component={InterfaceSettings} permission={PERMISSIONS.customizationManage} /> };
         },
       },
       {
@@ -237,7 +238,7 @@ const router = createRouter([
           const { default: BrandingSettings } = await import(
             "@/pages/GeneralSettings/Settings/Branding"
           );
-          return { element: <ManagerRoute Component={BrandingSettings} /> };
+          return { element: <PermissionRoute Component={BrandingSettings} permission={PERMISSIONS.customizationManage} /> };
         },
       },
       {
@@ -246,7 +247,7 @@ const router = createRouter([
           const { default: DefaultSystemPrompt } = await import(
             "@/pages/Admin/DefaultSystemPrompt"
           );
-          return { element: <AdminRoute Component={DefaultSystemPrompt} /> };
+          return { element: <PermissionRoute Component={DefaultSystemPrompt} permission={PERMISSIONS.defaultSystemPromptManage} /> };
         },
       },
       {
@@ -255,7 +256,7 @@ const router = createRouter([
           const { default: ChatSettings } = await import(
             "@/pages/GeneralSettings/Settings/Chat"
           );
-          return { element: <ManagerRoute Component={ChatSettings} /> };
+          return { element: <PermissionRoute Component={ChatSettings} permission={PERMISSIONS.customizationManage} /> };
         },
       },
       {
@@ -273,7 +274,7 @@ const router = createRouter([
           const { default: GeneralApiKeys } = await import(
             "@/pages/GeneralSettings/ApiKeys"
           );
-          return { element: <AdminRoute Component={GeneralApiKeys} /> };
+          return { element: <PermissionRoute Component={GeneralApiKeys} permission={PERMISSIONS.apiKeysManage} /> };
         },
       },
       {
@@ -283,7 +284,7 @@ const router = createRouter([
           const { default: ModelRouters } = await import(
             "@/pages/GeneralSettings/ModelRouters"
           );
-          return { element: <AdminRoute Component={ModelRouters} /> };
+          return { element: <PermissionRoute Component={ModelRouters} permission={PERMISSIONS.aiProvidersManage} /> };
         },
       },
       {
@@ -293,7 +294,7 @@ const router = createRouter([
           const { default: RouterRulesPage } = await import(
             "@/pages/GeneralSettings/ModelRouters/RouterRulesPage"
           );
-          return { element: <AdminRoute Component={RouterRulesPage} /> };
+          return { element: <PermissionRoute Component={RouterRulesPage} permission={PERMISSIONS.aiProvidersManage} /> };
         },
       },
       {
@@ -303,7 +304,7 @@ const router = createRouter([
             "@/pages/Admin/SystemPromptVariables"
           );
           return {
-            element: <AdminRoute Component={SystemPromptVariables} />,
+            element: <PermissionRoute Component={SystemPromptVariables} permission={PERMISSIONS.promptVariablesManage} />,
           };
         },
       },
@@ -314,7 +315,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/BrowserExtensionApiKey"
           );
           return {
-            element: <ManagerRoute Component={GeneralBrowserExtension} />,
+            element: <PermissionRoute Component={GeneralBrowserExtension} permission={PERMISSIONS.browserExtensionManage} />,
           };
         },
       },
@@ -324,7 +325,7 @@ const router = createRouter([
           const { default: GeneralChats } = await import(
             "@/pages/GeneralSettings/Chats"
           );
-          return { element: <ManagerRoute Component={GeneralChats} /> };
+          return { element: <PermissionRoute Component={GeneralChats} permission={PERMISSIONS.chatsViewAll} /> };
         },
       },
       {
@@ -333,14 +334,14 @@ const router = createRouter([
           const { default: AdminInvites } = await import(
             "@/pages/Admin/Invitations"
           );
-          return { element: <ManagerRoute Component={AdminInvites} /> };
+          return { element: <PermissionRoute Component={AdminInvites} permission={PERMISSIONS.invitesManage} /> };
         },
       },
       {
         path: "/settings/users",
         lazy: async () => {
           const { default: AdminUsers } = await import("@/pages/Admin/Users");
-          return { element: <ManagerRoute Component={AdminUsers} /> };
+          return { element: <PermissionRoute Component={AdminUsers} permission={PERMISSIONS.usersManage} /> };
         },
       },
       {
@@ -349,7 +350,7 @@ const router = createRouter([
           const { default: AdminWorkspaces } = await import(
             "@/pages/Admin/Workspaces"
           );
-          return { element: <ManagerRoute Component={AdminWorkspaces} /> };
+          return { element: <PermissionRoute Component={AdminWorkspaces} permission={PERMISSIONS.workspacesViewAll} /> };
         },
       },
       // Onboarding Flow
@@ -379,7 +380,7 @@ const router = createRouter([
           const { default: CommunityHubTrending } = await import(
             "@/pages/GeneralSettings/CommunityHub/Trending"
           );
-          return { element: <AdminRoute Component={CommunityHubTrending} /> };
+          return { element: <PermissionRoute Component={CommunityHubTrending} permission={PERMISSIONS.communityHubManage} /> };
         },
       },
       {
@@ -389,7 +390,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/CommunityHub/Authentication"
           );
           return {
-            element: <AdminRoute Component={CommunityHubAuthentication} />,
+            element: <PermissionRoute Component={CommunityHubAuthentication} permission={PERMISSIONS.communityHubManage} />,
           };
         },
       },
@@ -400,7 +401,7 @@ const router = createRouter([
             "@/pages/GeneralSettings/CommunityHub/ImportItem"
           );
           return {
-            element: <AdminRoute Component={CommunityHubImportItem} />,
+            element: <PermissionRoute Component={CommunityHubImportItem} permission={PERMISSIONS.communityHubManage} />,
           };
         },
       },
@@ -410,7 +411,7 @@ const router = createRouter([
           const { default: MobileConnections } = await import(
             "@/pages/GeneralSettings/MobileConnections"
           );
-          return { element: <ManagerRoute Component={MobileConnections} /> };
+          return { element: <PermissionRoute Component={MobileConnections} permission={PERMISSIONS.mobileManage} /> };
         },
       },
       {

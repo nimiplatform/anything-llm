@@ -389,19 +389,33 @@ const Workspace = {
         return false;
       });
   },
-  ttsMessage: async function (slug, chatId) {
+  /**
+   * Fetch the audio for a chat message.
+   * @param {string} slug
+   * @param {number} chatId
+   * @param {AbortSignal} [signal]
+   * @returns {Promise<{url: string}|{stream: ReadableStream, sampleRate: number}|null>}
+   * an object URL for a finished file, or a stream of raw PCM while it is generated
+   */
+  ttsMessage: async function (slug, chatId, signal = null) {
     return await fetch(`${API_BASE}/workspace/${slug}/tts/${chatId}`, {
       method: "GET",
       cache: "no-cache",
       headers: baseHeaders(),
+      signal,
     })
       .then(async (res) => {
-        if (res.ok && res.status !== 204) return URL.createObjectURL(await res.blob());
         if (!res.ok && import.meta.env.VITE_NIMI_PERSONAL_APP) {
           const body = await res.json().catch(() => ({}));
           throw new Error(body.message || "Read-aloud failed.");
         }
-        return null;
+        if (!res.ok || res.status === 204) return null;
+        const type = res.headers.get("Content-Type") || "";
+        if (type.startsWith("audio/pcm")) {
+          const sampleRate = Number(/rate=(\d+)/.exec(type)?.[1]) || 24000;
+          return { stream: res.body, sampleRate };
+        }
+        return { url: URL.createObjectURL(await res.blob()) };
       });
   },
   _updateChat: async function (slug = "", chatId, newText, role = "assistant") {

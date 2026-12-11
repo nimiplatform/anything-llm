@@ -1,3 +1,7 @@
+## Nimi workspace integration
+
+This checkout integrates AnythingLLM v1.21.0 (05e3446c). The Electron worker uses the existing Prisma 5.3.1 client and migration CLI against the App-owned SQLite database. The schema includes the upstream indexes, feedback, API scopes and roles. Generate the client with `pnpm --dir server exec prisma generate` before running the packaging tests. Nimi Home manages model selection and access to the personal workspace.
+
 <a name="readme-top"></a>
 
 <p align="center">
@@ -29,10 +33,6 @@
    <a href="https://my.mintplexlabs.com/aio-checkout?product=anythingllm" target="_blank">
     Hosted Instance
   </a>
-</p>
-
-<p align="center">
-  <b>English</b> · <a href='./locales/README.zh-CN.md'>简体中文</a> · <a href='./locales/README.ja-JP.md'>日本語</a> · <a href='./locales/README.tr-TR.md'>Türkçe</a>
 </p>
 
 <p align="center">
@@ -85,6 +85,7 @@ AnythingLLM supports multiple users as well where you can control the access and
 - [Multi-modal support (both closed and open-source LLMs!)](https://docs.anythingllm.com/features/language-models)
 - [Custom AI Agents](https://docs.anythingllm.com/agent/custom/introduction)
 - 👤 Multi-user instance support and permissioning _Docker version only_
+- 🔐 [Custom Roles](https://docs.anythingllm.com/features/custom-roles) - Build your own user roles and choose exactly what each person on your team can do. _Docker version only_
 - 🎨 [Custom color themes & white-labeling](https://docs.anythingllm.com/features/branding) - Pick a built-in palette like True Dark or create your own from your brand colors, and set it for everyone on your instance. _Docker version only_
 - 🦾 Agents inside your workspace (browse the web, etc)
 - 💬 [Custom Embeddable Chat widget for your website](https://github.com/Mintplex-Labs/anythingllm-embed/blob/main/README.md) _Docker version only_
@@ -179,7 +180,7 @@ AnythingLLM supports multiple users as well where you can control the access and
 - [PGVector](https://github.com/pgvector/pgvector)
 - [Astra DB](https://www.datastax.com/products/datastax-astra)
 - [Pinecone](https://pinecone.io)
-- [Chroma & ChromaCloud](https://trychroma.com)
+- [Chroma](https://trychroma.com)
 - [Weaviate](https://weaviate.io)
 - [Qdrant](https://qdrant.tech)
 - [Milvus](https://milvus.io)
