@@ -1,5 +1,5 @@
 /* global __NIMI_APP_SHELL_BOOTSTRAP__ */
-import { ensureNimiShellMounted, invokeShell, listenShell } from "@nimiplatform/app-shell/runtime";
+import { ensureNimiShellMounted, invokeShell } from "@nimiplatform/app-shell/runtime";
 import { mountAnythingLlm } from "./mount";
 
 // Ensure static Electron builds (file://dist/index.html) have canonical bootstrap metadata
@@ -17,21 +17,11 @@ if (typeof document !== "undefined" && !document.getElementById("nimi-shell-boot
   document.head.appendChild(script);
 }
 
-const shell = ensureNimiShellMounted(document);
-const unlistenMenu = listenShell?.("nimi.chrome.command", (event) => {
-  if (event?.payload?.commandId === "app.nimi-account" && shell?.session?.account?.kind === "home-managed") {
-    void shell.session.account.openAccountOwner();
-  }
-});
+ensureNimiShellMounted(document);
 
 const unmount = mountAnythingLlm({
   carrier: "desktop",
   requestWorkspace: () => invokeShell("anythingllm.workspace", {}),
 });
 
-if (import.meta.hot) {
-  import.meta.hot.dispose(() => {
-    unlistenMenu?.();
-    unmount();
-  });
-}
+if (import.meta.hot) import.meta.hot.dispose(unmount);

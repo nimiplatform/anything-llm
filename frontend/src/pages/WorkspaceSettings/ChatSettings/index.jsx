@@ -8,7 +8,6 @@ import ChatHistorySettings from "./ChatHistorySettings";
 import ChatPromptSettings from "./ChatPromptSettings";
 import ChatTemperatureSettings from "./ChatTemperatureSettings";
 import ChatModeSelection from "./ChatModeSelection";
-import NimiModelSettings from '@/components/NimiModelSettings';
 import WorkspaceLLMSelection from "./WorkspaceLLMSelection";
 import ChatQueryRefusalResponse from "./ChatQueryRefusalResponse";
 
@@ -16,7 +15,7 @@ export default function ChatSettings({ workspace }) {
   const [settings, setSettings] = useState(null);
   useEffect(() => {
     async function fetchSettings() {
-      const _settings = await System.keys();
+      const _settings = import.meta.env.VITE_NIMI_PERSONAL_APP ? {} : await System.keys();
       setSettings(_settings ?? {});
     }
     fetchSettings();
@@ -47,7 +46,9 @@ export default function ChatSettings({ workspace }) {
         id="chat-settings-form"
         className="w-full xl:w-1/2 flex flex-col gap-y-[32px]"
       >
-        {import.meta.env.VITE_NIMI_PERSONAL_APP ? <NimiModelSettings /> : <WorkspaceLLMSelection settings={settings} workspace={workspace} />}
+        {!import.meta.env.VITE_NIMI_PERSONAL_APP && (
+          <WorkspaceLLMSelection settings={settings} workspace={workspace} />
+        )}
         <ChatModeSelection workspace={workspace} />
         <ChatHistorySettings workspace={workspace} />
         <ChatPromptSettings workspace={workspace} />

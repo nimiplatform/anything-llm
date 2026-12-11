@@ -1,3 +1,4 @@
+import { getNimiShell } from "@nimiplatform/app-shell";
 import paths from "./paths";
 import { isAdmin } from "@/utils/permissions";
 import { useEffect } from "react";
@@ -37,7 +38,10 @@ export const SHORTCUTS = {
   },
   "⌘ + L": {
     translationKey: "llmPreferences",
-    action: ({ navigate }) => navigate(paths.settings.llmPreference()),
+    action: ({ navigate }) => {
+      if (import.meta.env.VITE_NIMI_PERSONAL_APP) getNimiShell()?.openModelDrawer("main");
+      else navigate(paths.settings.llmPreference());
+    },
   },
   "⌘ + Shift + C": {
     translationKey: "chatSettings",
@@ -66,7 +70,8 @@ export const SHORTCUTS = {
   "⌘ + Shift + L": {
     translationKey: "showLLMSelector",
     action: () => {
-      window.dispatchEvent(new Event(TOGGLE_LLM_SELECTOR_EVENT));
+      if (import.meta.env.VITE_NIMI_PERSONAL_APP) getNimiShell()?.openModelDrawer("main");
+      else window.dispatchEvent(new Event(TOGGLE_LLM_SELECTOR_EVENT));
     },
   },
 };

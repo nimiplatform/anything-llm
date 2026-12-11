@@ -19,7 +19,7 @@ export function settingsEntryPath(user) {
     [PERMISSIONS.workspacesViewAll, paths.settings.workspaces],
     [PERMISSIONS.chatsViewAll, paths.settings.chats],
     [PERMISSIONS.browserExtensionManage, paths.settings.browserExtension],
-    [PERMISSIONS.aiProvidersManage, paths.settings.llmPreference],
+    [PERMISSIONS.aiProvidersManage, import.meta.env.VITE_NIMI_PERSONAL_APP ? paths.settings.vectorDatabase : paths.settings.llmPreference],
     [PERMISSIONS.agentSkillsManage, paths.settings.agentSkills],
     [PERMISSIONS.defaultSystemPromptManage, paths.settings.defaultSystemPrompt],
     [PERMISSIONS.promptVariablesManage, paths.settings.systemPromptVariables],

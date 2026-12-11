@@ -3,7 +3,6 @@ import React from "react";
 import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from "react-router-dom";
 import App from "@/App.jsx";
 import { PERMISSIONS } from "@/utils/permissions";
-import NimiModelSettings from "@/components/NimiModelSettings";
 import PrivateRoute, {
   AdminRoute,
   PermissionRoute,
@@ -17,11 +16,6 @@ import "@/index.css";
 const isDev = import.meta.env.DEV;
 const REACTWRAP = isDev ? React.Fragment : React.StrictMode;
 
-const NimiMainModelSettings = () => <NimiModelSettings slotId="main" />;
-const NimiTranscribeModelSettings = () => <NimiModelSettings slotId="transcribe" />;
-const NimiSpeechModelSettings = () => <NimiModelSettings slotId="speech" />;
-const NimiEmbedModelSettings = () => <NimiModelSettings slotId="embed" />;
-const NimiImageModelSettings = () => <NimiModelSettings slotId="image" />;
 
 const createRouter = import.meta.env.VITE_NIMI_CARRIER === "desktop" ? createHashRouter : createBrowserRouter;
 const router = createRouter([
@@ -75,64 +69,61 @@ const router = createRouter([
         },
       },
       // Admin routes
-      {
-        path: "/settings/llm-preference",
-        lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiMainModelSettings} /> };
-          const { default: GeneralLLMPreference } = await import(
-            "@/pages/GeneralSettings/LLMPreference"
-          );
-          return { element: <PermissionRoute Component={GeneralLLMPreference} permission={PERMISSIONS.aiProvidersManage} /> };
+      ...(import.meta.env.VITE_NIMI_PERSONAL_APP ? [] : [
+        {
+          path: "/settings/llm-preference",
+          lazy: async () => {
+            const { default: GeneralLLMPreference } = await import(
+              "@/pages/GeneralSettings/LLMPreference"
+            );
+            return { element: <PermissionRoute Component={GeneralLLMPreference} permission={PERMISSIONS.aiProvidersManage} /> };
+          },
         },
-      },
-      {
-        path: "/settings/transcription-preference",
-        lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiTranscribeModelSettings} /> };
-          const { default: GeneralTranscriptionPreference } = await import(
-            "@/pages/GeneralSettings/TranscriptionPreference"
-          );
-          return {
-            element: <PermissionRoute Component={GeneralTranscriptionPreference} permission={PERMISSIONS.aiProvidersManage} />,
-          };
+        {
+          path: "/settings/transcription-preference",
+          lazy: async () => {
+            const { default: GeneralTranscriptionPreference } = await import(
+              "@/pages/GeneralSettings/TranscriptionPreference"
+            );
+            return {
+              element: <PermissionRoute Component={GeneralTranscriptionPreference} permission={PERMISSIONS.aiProvidersManage} />,
+            };
+          },
         },
-      },
-      {
-        path: "/settings/audio-preference",
-        lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiSpeechModelSettings} /> };
-          const { default: GeneralAudioPreference } = await import(
-            "@/pages/GeneralSettings/AudioPreference"
-          );
-          return {
-            element: <PermissionRoute Component={GeneralAudioPreference} permission={PERMISSIONS.aiProvidersManage} />,
-          };
+        {
+          path: "/settings/audio-preference",
+          lazy: async () => {
+            const { default: GeneralAudioPreference } = await import(
+              "@/pages/GeneralSettings/AudioPreference"
+            );
+            return {
+              element: <PermissionRoute Component={GeneralAudioPreference} permission={PERMISSIONS.aiProvidersManage} />,
+            };
+          },
         },
-      },
-      {
-        path: "/settings/embedding-preference",
-        lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiEmbedModelSettings} /> };
-          const { default: GeneralEmbeddingPreference } = await import(
-            "@/pages/GeneralSettings/EmbeddingPreference"
-          );
-          return {
-            element: <PermissionRoute Component={GeneralEmbeddingPreference} permission={PERMISSIONS.aiProvidersManage} />,
-          };
+        {
+          path: "/settings/embedding-preference",
+          lazy: async () => {
+            const { default: GeneralEmbeddingPreference } = await import(
+              "@/pages/GeneralSettings/EmbeddingPreference"
+            );
+            return {
+              element: <PermissionRoute Component={GeneralEmbeddingPreference} permission={PERMISSIONS.aiProvidersManage} />,
+            };
+          },
         },
-      },
-      {
-        path: "/settings/image-generation-preference",
-        lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiImageModelSettings} /> };
-          const { default: ImageGenerationPreference } = await import(
-            "@/pages/GeneralSettings/ImageGenerationPreference"
-          );
-          return {
-            element: <PermissionRoute Component={ImageGenerationPreference} permission={PERMISSIONS.aiProvidersManage} />,
-          };
+        {
+          path: "/settings/image-generation-preference",
+          lazy: async () => {
+            const { default: ImageGenerationPreference } = await import(
+              "@/pages/GeneralSettings/ImageGenerationPreference"
+            );
+            return {
+              element: <PermissionRoute Component={ImageGenerationPreference} permission={PERMISSIONS.aiProvidersManage} />,
+            };
+          },
         },
-      },
+      ]),
       {
         path: "/settings/text-splitter-preference",
         lazy: async () => {
@@ -277,26 +268,26 @@ const router = createRouter([
           return { element: <PermissionRoute Component={GeneralApiKeys} permission={PERMISSIONS.apiKeysManage} /> };
         },
       },
-      {
-        path: "/settings/model-routers",
-        lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiModelSettings} /> };
-          const { default: ModelRouters } = await import(
-            "@/pages/GeneralSettings/ModelRouters"
-          );
-          return { element: <PermissionRoute Component={ModelRouters} permission={PERMISSIONS.aiProvidersManage} /> };
+      ...(import.meta.env.VITE_NIMI_PERSONAL_APP ? [] : [
+        {
+          path: "/settings/model-routers",
+          lazy: async () => {
+            const { default: ModelRouters } = await import(
+              "@/pages/GeneralSettings/ModelRouters"
+            );
+            return { element: <PermissionRoute Component={ModelRouters} permission={PERMISSIONS.aiProvidersManage} /> };
+          },
         },
-      },
-      {
-        path: "/settings/model-routers/:id",
-        lazy: async () => {
-          if (import.meta.env.VITE_NIMI_PERSONAL_APP) return { element: <AdminRoute Component={NimiModelSettings} /> };
-          const { default: RouterRulesPage } = await import(
-            "@/pages/GeneralSettings/ModelRouters/RouterRulesPage"
-          );
-          return { element: <PermissionRoute Component={RouterRulesPage} permission={PERMISSIONS.aiProvidersManage} /> };
+        {
+          path: "/settings/model-routers/:id",
+          lazy: async () => {
+            const { default: RouterRulesPage } = await import(
+              "@/pages/GeneralSettings/ModelRouters/RouterRulesPage"
+            );
+            return { element: <PermissionRoute Component={RouterRulesPage} permission={PERMISSIONS.aiProvidersManage} /> };
+          },
         },
-      },
+      ]),
       {
         path: "/settings/system-prompt-variables",
         lazy: async () => {
@@ -335,6 +326,13 @@ const router = createRouter([
             "@/pages/Admin/Invitations"
           );
           return { element: <PermissionRoute Component={AdminInvites} permission={PERMISSIONS.invitesManage} /> };
+        },
+      },
+      {
+        path: "/settings/roles",
+        lazy: async () => {
+          const { default: AdminRoles } = await import("@/pages/Admin/Roles");
+          return { element: <AdminRoute Component={AdminRoles} /> };
         },
       },
       {

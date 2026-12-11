@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { waitForNimiShell } from "@nimiplatform/app-shell";
-import iconUrl from "../../../assets/app-icon.png";
 import { bindWorkspaceApi } from "../utils/constants";
 import "./shell.css";
 
@@ -38,7 +37,7 @@ function DesktopWorkspace({ scope, requestWorkspace }) {
   if (!scope) {
     return (
       <p role="status" className="anythingllm-status">
-        {zh ? "正在等待 Nimi 本地运行时连接…" : "Waiting for Nimi local runtime…"}
+        {zh ? "正在连接工作区…" : "Connecting to your workspace…"}
       </p>
     );
   }
@@ -70,7 +69,7 @@ function WebWorkspace({ viewKey }) {
   if (!viewKey) {
     return (
       <p role="status" className="anythingllm-status">
-        {zh ? "请先通过 Nimi 账号连接你的主电脑工作区…" : "Sign in and connect to your primary PC workspace…"}
+        {zh ? "请连接保存文档的主电脑。" : "Sign in and connect to your primary PC workspace…"}
       </p>
     );
   }
@@ -140,16 +139,6 @@ function AppShellFrame({ carrier, requestWorkspace }) {
 
   return (
     <div className="anythingllm-shell">
-      <header className="anythingllm-bar">
-        <div className="anythingllm-brand">
-          <img src={iconUrl} alt="" />
-          <span>AnythingLLM</span>
-        </div>
-        <div className="anythingllm-controls">
-          <nimi-model-pill slot-id="main" />
-          <nimi-status-pill variant="pill" align="end" />
-        </div>
-      </header>
       <div className="anythingllm-workspace">
         {carrier === "web" ? (
           <WebWorkspace key={viewKey ?? "signed-out"} viewKey={viewKey} />

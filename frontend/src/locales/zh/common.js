@@ -88,6 +88,7 @@ const TRANSLATIONS = {
     security: "用户与安全",
     "event-logs": "事件日志",
     privacy: "隐私与数据",
+    "document-processing": "文档处理",
     "ai-providers": "人工智能提供商",
     "agent-skills": "代理技能",
     admin: "管理员",
@@ -287,6 +288,7 @@ const TRANSLATIONS = {
     },
     token_limit_reached:
       "回复已达到最大输出 token 限制。增加模型的最大输出 token 数量，以便生成更长的回复。",
+    "check-nimi-model": "用侧边的 Nimi 按钮检查所选模型，再重新发送。",
     no_response: "模型未能响应。",
     agent_session_exited: "你已结束智能体会话。",
   },
@@ -732,6 +734,7 @@ const TRANSLATIONS = {
         title: "生成图像",
         description:
           "允许代理使用您配置的图像生成提供商，从聊天内容中生成图片，或编辑与对话相关的图片。",
+        "choose-nimi-model": "请用侧边的 Nimi 按钮选择图像模型。",
         noProvider:
           "尚未设置图像生成提供商，因此代理使用此技能时将会失败。请先<a>设置提供商</a>。",
       },

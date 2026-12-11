@@ -97,12 +97,12 @@ export default function SettingsSidebar() {
                   />
                 </div>
                 <div className="flex gap-x-2 items-center text-slate-500 shrink-0">
-                  <a
-                    href={paths.home()}
+                  <Link
+                    to={paths.home()}
                     className="transition-all duration-300 p-2 rounded-full text-white bg-theme-action-menu-bg hover:bg-theme-action-menu-item-hover hover:border-slate-100 hover:border-opacity-50 border-transparent border"
                   >
                     <House className="h-4 w-4" />
-                  </a>
+                  </Link>
                 </div>
               </div>
 
@@ -214,13 +214,14 @@ const SidebarOptions = ({ user = null, t }) => (
     {({ viewable: canViewChatHistory }) => (
       <>
         <Option
-          btnText={t("settings.ai-providers")}
+          btnText={t(import.meta.env.VITE_NIMI_PERSONAL_APP ? "settings.document-processing" : "settings.ai-providers")}
           icon={<Gear className="h-5 w-5 flex-shrink-0" />}
           user={user}
           childOptions={[
             {
               btnText: t("settings.llm"),
               href: paths.settings.llmPreference(),
+              hidden: import.meta.env.VITE_NIMI_PERSONAL_APP,
               flex: true,
               permission: PERMISSIONS.aiProvidersManage,
             },
@@ -233,6 +234,7 @@ const SidebarOptions = ({ user = null, t }) => (
             {
               btnText: t("settings.embedder"),
               href: paths.settings.embedder.modelPreference(),
+              hidden: import.meta.env.VITE_NIMI_PERSONAL_APP,
               flex: true,
               permission: PERMISSIONS.aiProvidersManage,
             },
@@ -245,24 +247,28 @@ const SidebarOptions = ({ user = null, t }) => (
             {
               btnText: t("settings.image-generation"),
               href: paths.settings.imageGenerationPreference(),
+              hidden: import.meta.env.VITE_NIMI_PERSONAL_APP,
               flex: true,
               permission: PERMISSIONS.aiProvidersManage,
             },
             {
               btnText: t("settings.voice-speech"),
               href: paths.settings.audioPreference(),
+              hidden: import.meta.env.VITE_NIMI_PERSONAL_APP,
               flex: true,
               permission: PERMISSIONS.aiProvidersManage,
             },
             {
               btnText: t("settings.transcription"),
               href: paths.settings.transcriptionPreference(),
+              hidden: import.meta.env.VITE_NIMI_PERSONAL_APP,
               flex: true,
               permission: PERMISSIONS.aiProvidersManage,
             },
             {
               btnText: t("settings.model-router"),
               href: paths.settings.modelRouters(),
+              hidden: import.meta.env.VITE_NIMI_PERSONAL_APP,
               flex: true,
               permission: PERMISSIONS.aiProvidersManage,
             },
@@ -281,6 +287,7 @@ const SidebarOptions = ({ user = null, t }) => (
             {
               btnText: t("settings.roles"),
               href: paths.settings.roles(),
+              hidden: import.meta.env.VITE_NIMI_PERSONAL_APP,
               roles: ["admin"],
             },
             {

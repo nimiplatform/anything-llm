@@ -100,6 +100,7 @@ const TRANSLATIONS = {
     "event-logs": "Event Logs",
     "scheduled-jobs": "Scheduled Jobs",
     privacy: "Privacy & Data",
+    "document-processing": "Document processing",
     "ai-providers": "AI Providers",
     "agent-skills": "Agent Skills",
     "model-router": "Model Router",
@@ -454,6 +455,7 @@ const TRANSLATIONS = {
       "tooltip-description":
         "You are in query mode, which only uses information from your documents. Switch to chat mode for more flexible conversations, or click here to visit our documentation to learn more about chat modes.",
     },
+    "check-nimi-model": "Use the Nimi button on the side to check the selected model, then retry your message.",
     no_response: "Model failed to respond.",
     agent_session_exited: "You ended the agent session.",
     token_limit_reached:
@@ -550,6 +552,7 @@ const TRANSLATIONS = {
         title: "Generate images",
         description:
           "Allow the agent to generate images from chat, or edit images attached to the conversation, using your configured image generation provider.",
+        "choose-nimi-model": "Choose an image model using the Nimi button on the side.",
         noProvider:
           "No image generation provider is set up, so this skill will fail when the agent uses it. <a>Set up a provider</a> first.",
       },

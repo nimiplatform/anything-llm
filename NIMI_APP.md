@@ -4,7 +4,7 @@ Create a workspace, upload a document and choose **Move to workspace** followed 
 
 ## Models and voices
 
-Use the model control in the top bar to select the text and embedding models. In the workspace's **Vector database** settings, **Accuracy Optimized** also uses the configured reranker. To run it on your PC, select a document reranking model in Nimi Home, then select it for **Accuracy Reranker** in the app. Reindex documents when changing embedding spaces.
+Use the **Nimi** button on the side to select text and embedding models. In the workspace's **Vector database** settings, **Accuracy Optimized** also uses the configured reranker. Choose the reranking model under **Accuracy Reranker** in the same menu. Reindex documents when changing embedding spaces.
 
 You can upload an audio recording as a document, read a reply aloud, or generate a picture with `/img`. Configure transcription, speech synthesis or image generation for the task you want. For read-aloud, select a voice in the **Read-Aloud Speech** model drawer.
 

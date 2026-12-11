@@ -8,7 +8,7 @@ import Modal, {
   ModalBody,
   ModalFooter,
 } from "@/components/lib/Modal";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   DnDFileUploaderProvider,
   DndUploaderContext,
@@ -136,12 +136,12 @@ export default function WorkspaceChat({ loading, workspace }) {
               </p>
             </ModalBody>
             <ModalFooter className="justify-end">
-              <a
-                href={paths.home()}
+              <Link
+                to={paths.home()}
                 className="flex items-center justify-center h-[34px] px-4 rounded-lg text-sm font-medium border-none bg-zinc-50 light:bg-slate-900 text-zinc-950 light:text-white hover:opacity-80 transition-all duration-200"
               >
                 Return to homepage
-              </a>
+              </Link>
             </ModalFooter>
           </Modal>
         )}

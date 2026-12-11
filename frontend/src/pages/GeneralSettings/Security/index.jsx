@@ -34,12 +34,12 @@ export default function GeneralSecurity() {
         {import.meta.env.VITE_NIMI_PERSONAL_APP ? (
           <div className="flex flex-col gap-y-2 px-1 md:pl-6 md:pr-[50px] py-6 text-sm text-theme-text-secondary">
             <p className="font-semibold text-theme-text-primary">
-              {zh ? "Nimi 个人工作区单用户模式" : "Nimi Personal Single-User Workspace"}
+              {zh ? "个人工作区" : "Personal workspace"}
             </p>
             <p>
               {zh
-                ? "身份登录、远程访问授权与主电脑连接均由你的 Nimi 账号统一管理。本应用不支持启用上游多用户模式或独立密码登录。"
-                : "Sign-in, remote access approval, and primary PC connectivity are managed by your Nimi account. Upstream Multi-User Mode and standalone instance passwords are disabled in this personal workspace."}
+                ? "只有你的 Nimi 账号可以使用此工作区。用侧边的 Nimi 按钮查看账户和连接。请在主电脑上批准远程访问。"
+                : "Only your Nimi account can access this workspace. Use the Nimi button on the side to check your account and connection. Approve remote access on your primary PC."}
             </p>
           </div>
         ) : (

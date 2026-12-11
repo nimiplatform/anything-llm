@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Workspace from "@/models/workspace";
 import paths from "@/utils/paths";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import showToast from "@/utils/toast";
 
 export default function DeleteWorkspace({ workspace, visible = true }) {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
   const { t } = useTranslation();
 
@@ -29,7 +30,7 @@ export default function DeleteWorkspace({ workspace, visible = true }) {
     }
 
     workspace.slug === slug
-      ? (window.location = paths.home())
+      ? navigate(paths.home(), { replace: true })
       : window.location.reload();
   };
 
