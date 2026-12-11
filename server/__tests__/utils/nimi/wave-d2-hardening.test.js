@@ -12,6 +12,7 @@ const {
   captureAndScrubNimiAiEnv,
   scrubNimiAiEnvFromObject,
   withTrustedWorkerNimiEnv,
+  createChatCompletion,
   createImage,
   createSpeech,
   createTranscription,
@@ -314,6 +315,21 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
     }
   });
 
+  test("chat uses its selected slot even when the incoming payload names another model", async () => {
+    let received;
+    const server = await startMockServer(async (req, res) => {
+      received = { slot: req.headers["x-nimi-slot-id"], model: (await readJsonBody(req)).model };
+      res.writeHead(200, { "content-type": "application/json" }).end("{}");
+    });
+    try {
+      __setBridgeConfigForTest({ baseUrl: server.baseUrl, apiKey: "fixture-chat-slot" });
+      await createChatCompletion({ model: "other-model", messages: [] }, { slotId: "main" });
+      expect(received).toEqual({ slot: "main", model: "main" });
+    } finally {
+      await server.close();
+    }
+  });
+
   test("NimiEmbedder sends X-Nimi-Embedding-Purpose, reads X-Nimi-Embedding-Space-Id & body fallback, and rejects space drift", async () => {
     const apiKey = "nonce-embed-test";
     const observedHeaders = [];
@@ -476,6 +492,8 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       }
       if (req.url === "/v1/chat/completions") {
         const body = await readJsonBody(req);
+        expect(req.headers["x-nimi-slot-id"]).toBe("main");
+        expect(body.model).toBe(req.headers["x-nimi-slot-id"]);
         expect(body.stream).toBe(true);
         expect(body.stream_options?.include_usage).toBe(true);
         res.writeHead(200, { "content-type": "text/event-stream" });
@@ -494,6 +512,7 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       if (req.url === "/v1/rerank") {
         const body = await readJsonBody(req);
         expect(req.headers["x-nimi-slot-id"]).toBe("rerank");
+        expect(body.model).toBe(req.headers["x-nimi-slot-id"]);
         res.writeHead(200, { "content-type": "application/json" });
         res.end(JSON.stringify({
           id: "rerank-1",

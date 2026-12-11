@@ -202,7 +202,7 @@ async function* parseOpenAISseStream(response, signal) {
 async function createChatCompletion(payload, { slotId = "main", signal } = {}) {
   const body = {
     ...payload,
-    model: payload.model || slotId,
+    model: slotId,
     ...(payload.stream ? { stream_options: { include_usage: true, ...(payload.stream_options || {}) } } : {}),
   };
   const response = await bridgeFetch("/chat/completions", {

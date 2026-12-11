@@ -250,7 +250,6 @@ metadata:
           - { id: models, title: Choose your models, description: Configure text generation and embedding for your workspace., showcase_id: models }
       zh:
         tagline: 向资料提问，回到原文核对
-        introduction_file: NIMI_APP.zh.md
         highlights:
           - { id: sources, title: 查看回答出处, description: 展开来源列表，核对回答采用的文档和段落。, showcase_id: cited-answer }
           - { id: models, title: 选择工作区模型, description: 为文本生成和资料嵌入分别配置模型。, showcase_id: models }

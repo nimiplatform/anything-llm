@@ -33,7 +33,6 @@ const { ANYTHINGLLM_TUNNEL_ROUTES, createTunnelAuthForwarder } = await import('.
 
 const APP_ID = 'io.github.nimiplatform.anything-llm';
 const NATIVE_BUNDLE_IDENTIFIER = 'ai.nimi.apps.io.github.nimiplatform.anything-llm';
-const DECLARED_AI_SLOTS = ['main', 'embed', 'rerank', 'image', 'transcribe', 'speech'] as const;
 const IS_PRODUCTION_BUNDLE = typeof __NIMI_ELECTRON_PRODUCTION__ !== 'undefined'
   && __NIMI_ELECTRON_PRODUCTION__;
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
@@ -85,10 +84,7 @@ void app.whenReady().then(async () => {
     allowedRendererUrls,
     assetMediaPlatform: { protocol, webRequest: session.defaultSession.webRequest, webContents },
     ipcMain,
-    localAiBridge: {
-      enabled: true,
-      slotIds: DECLARED_AI_SLOTS,
-    },
+    localAiBridge: { enabled: true },
     appCommandHandlers: {
       'anythingllm.workspace': async () => {
         const ready = await ensureWorkspace();
