@@ -532,6 +532,7 @@ export default function Directory({
                     </button>
                     <div className="relative">
                       <button
+                        aria-label={t("connectors.directory.move-to-folder")}
                         onClick={() =>
                           setShowFolderSelection(!showFolderSelection)
                         }
@@ -548,6 +549,7 @@ export default function Directory({
                       )}
                     </div>
                     <button
+                      aria-label={t("connectors.directory.delete_selection")}
                       onClick={deleteFiles}
                       className="border-none text-sm font-semibold bg-white light:bg-[#E0F2FE] h-[32px] w-[32px] rounded-lg text-dark-text hover:bg-neutral-800/80 hover:text-white light:text-[#026AA2] light:hover:bg-[#026AA2] light:hover:text-white flex justify-center items-center"
                     >

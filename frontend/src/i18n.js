@@ -7,6 +7,9 @@ i18next
   // https://github.com/i18next/i18next-browser-languageDetector/blob/9efebe6ca0271c3797bc09b84babf1ba2d9b4dbb/src/index.js#L11
   .use(initReactI18next) // Initialize i18n for React
   .use(LanguageDetector)
+  .on("languageChanged", (language) => {
+    document.documentElement.lang = i18next.resolvedLanguage || language;
+  })
   .init({
     fallbackLng: "en",
     debug: import.meta.env.DEV,

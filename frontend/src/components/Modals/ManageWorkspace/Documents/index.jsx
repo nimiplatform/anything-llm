@@ -1,3 +1,4 @@
+import { waitForNimiShell } from "@nimiplatform/app-shell";
 import { ArrowsDownUp } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,21 @@ import { useWorkspaceEmbeddingProgress } from "@/EmbeddingProgressContext";
 import { safeJsonParse } from "@/utils/request";
 
 const UPLOAD_FOLDER = "custom-documents";
+
+async function checkEmbeddingModel(t) {
+  const { scope } = await waitForNimiShell();
+  const config = await scope?.client.aiConfig.get({ slotId: "embed" }).catch(() => null);
+  if (scope?.signal.aborted) return false;
+  if (config?.effectiveSelections.some(
+    (selection) => selection.capabilityContract === "text.embed" && selection.state === "ready"
+  )) return true;
+
+  showToast(
+    t(config ? "connectors.directory.choose_embedding_model" : "connectors.directory.check_connection"),
+    "warning"
+  );
+  return false;
+}
 
 export function WebWorkspaceDocuments({ workspace, refresh }) {
   const { t } = useTranslation();
@@ -37,6 +53,7 @@ export function WebWorkspaceDocuments({ workspace, refresh }) {
     setMessage(`${t("common.saving")} ${file.name}`);
     setBusy(true);
     try {
+      if (!(await checkEmbeddingModel(t))) return;
       const result = await Workspace.uploadAndEmbedFile(workspace.slug, data);
       if (!result.response.ok || !result.data.success)
         throw new Error(result.data.error || result.response.statusText);
@@ -90,6 +107,7 @@ export function WebWorkspaceDocuments({ workspace, refresh }) {
  * two panels behind tabs instead of side by side
  */
 export default function DocumentSettings({ workspace, variant = "default" }) {
+  const { t } = useTranslation();
   const [highlightWorkspace, setHighlightWorkspace] = useState(false);
   const [mobileTab, setMobileTab] = useState("documents");
   const [movedItems, setMovedItems] = useState([]);
@@ -149,6 +167,16 @@ export default function DocumentSettings({ workspace, variant = "default" }) {
 
   const updateWorkspace = async (e) => {
     e?.preventDefault();
+    if (import.meta.env.VITE_NIMI_PERSONAL_APP) {
+      setWsBusy(true);
+      setWsBusyMessage(t("connectors.directory.checking_embedding_model"));
+      try {
+        if (!(await checkEmbeddingModel(t))) return;
+      } finally {
+        setWsBusy(false);
+        setWsBusyMessage("");
+      }
+    }
     const filenames = movedItems.map(
       (item) => `${item.folderName}/${item.name}`
     );

@@ -1789,6 +1789,7 @@ const TRANSLATIONS = {
       "search-document": "Search for document",
       "no-documents": "No Documents",
       "move-workspace": "Move to Workspace",
+      delete_selection: "Delete selected documents or folders",
       "delete-confirmation":
         "Are you sure you want to delete these files and folders?\nThis will remove the files from the system and remove them from any existing workspaces automatically.\nThis action is not reversible.",
       "removing-message":
@@ -1798,6 +1799,9 @@ const TRANSLATIONS = {
       select_all: "Select All",
       deselect_all: "Deselect All",
       remove_selected: "Remove Selected",
+      checking_embedding_model: "Checking the embedding model…",
+      choose_embedding_model: "Use the Nimi button on the side to choose a model under Document Embeddings, then select Save and Embed again.",
+      check_connection: "Check your connection using the Nimi button on the side, then try again.",
       save_embed: "Save and Embed",
       "in-workspace": "In workspace",
       "upload-files": "Upload files",
