@@ -247,12 +247,10 @@ metadata:
         tagline: Ask your documents and check the sources
         highlights:
           - { id: sources, title: Check a citation, description: Open the source list beside an answer to inspect the material used., showcase_id: cited-answer }
-          - { id: models, title: Choose your models, description: Configure text generation and embedding for your workspace., showcase_id: models }
       zh:
         tagline: 向资料提问，回到原文核对
         highlights:
           - { id: sources, title: 查看回答出处, description: 展开来源列表，核对回答采用的文档和段落。, showcase_id: cited-answer }
-          - { id: models, title: 选择工作区模型, description: 为文本生成和资料嵌入分别配置模型。, showcase_id: models }
     media:
       capsule_wide:
         default: assets/storefront/capsule.webp
@@ -270,14 +268,6 @@ metadata:
           title: { en: Trace an answer to its source, zh: 核对回答的文档来源 }
           caption: { en: A sample library question returns opening hours and borrowing details with two source files., zh: 在示例图书室工作区提问，查看开馆时间、借阅暗号和两份来源文件。 }
           alt: { en: A workspace answer with its reference documents open on the right, zh: 工作区问答右侧展开了两份引用资料 }
-        - id: models
-          kind: poster
-          target_carrier: all
-          is_fictional_sample: false
-          default: assets/storefront/model-settings.webp
-          title: { en: Set the models for your workspace, zh: 配置工作区模型 }
-          caption: { en: Review the active text and embedding choices or apply the models selected on your PC., zh: 核对文本与嵌入模型，或应用主电脑上已选的本机模型。 }
-          alt: { en: AnythingLLM model settings showing text generation and embedding options, zh: 模型设置中显示文本生成与嵌入等能力的当前选择 }
 safety_profile:
   intended_audience: general
   content_descriptors: [unmoderated-shared-content]

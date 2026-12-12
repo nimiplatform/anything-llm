@@ -767,9 +767,9 @@ function workspaceEndpoints(app) {
         console.error("Error processing the TTS request:", error);
         const reason = error.reasonCode?.toLowerCase().replaceAll("_", "-");
         if (process.env.ANYTHINGLLM_NIMI_WORKER === "1" && reason === "ai-provider-timeout")
-          return response.status(504).json({ message: "The speech provider timed out. Try again or choose another model in Nimi model settings." });
+          return response.status(504).json({ message: "Read-aloud timed out. Try again or choose another speech model with the Nimi button on the side." });
         if (process.env.ANYTHINGLLM_NIMI_WORKER === "1" && reason === "ai-voice-input-invalid")
-          return response.status(422).json({ message: "Choose a supported read-aloud voice in Nimi model settings." });
+          return response.status(422).json({ message: "Use the Nimi button on the side to choose a voice for read-aloud." });
         response.status(500).json({ message: "TTS could not be completed" });
       }
     }
