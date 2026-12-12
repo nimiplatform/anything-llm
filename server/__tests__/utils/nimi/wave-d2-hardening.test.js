@@ -258,6 +258,7 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
     const apiKey = "nonce-context-window-test";
     let revision = "1";
     let windowSize = 8192;
+    let textState = "ready";
 
     const server = await startMockServer((req, res) => {
       if (req.headers.authorization !== `Bearer ${apiKey}`) {
@@ -277,7 +278,7 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
             revision,
             capabilities: ["text.generate"],
             ...(windowSize ? { context_window: windowSize } : {}),
-            capability_states: { "text.generate": { state: "ready" } },
+            capability_states: { "text.generate": { state: textState } },
           },
         };
         res.writeHead(200, {
@@ -305,14 +306,17 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       // Simulate user switching model in <nimi-shell> -> revision bumps to "2" with 131072 window
       revision = "2";
       windowSize = 131072;
-      await NimiLLM.cacheContextWindows(true);
+      // No explicit refresh: the next real tool-routing decision must see Center's change.
+      textState = "blocked";
+      expect(await NimiLLM.isMainTextReady()).toBe(false);
       expect(NimiLLM.configRevision).toBe("2");
       expect(NimiLLM.promptWindowLimit()).toBe(131072);
 
       // Revision bumps to "3" with unreported context_window -> old 131072 must be evicted!
       revision = "3";
       windowSize = 0;
-      await NimiLLM.cacheContextWindows(true);
+      textState = "ready";
+      expect(await NimiLLM.isMainTextReady()).toBe(true);
       expect(NimiLLM.configRevision).toBe("3");
       expect(NimiLLM.contextWindows.get("main")).toBeNull();
       expect(NimiLLM.promptWindowLimit()).toBe(4096);

@@ -134,7 +134,8 @@ class NimiLLM {
   }
 
   static async isMainTextReady({ signal } = {}) {
-    await NimiLLM.cacheContextWindows(false, { signal });
+    // A Center edit can change the tool decision between consecutive messages.
+    await NimiLLM.cacheContextWindows(true, { signal });
     return NimiLLM.#mainTextReady;
   }
 
@@ -178,7 +179,8 @@ class NimiLLM {
   }
 
   async compressMessages(args = {}, history = []) {
-    await NimiLLM.cacheContextWindows(false);
+    // Size the new prompt against the selected model, even within the cache TTL.
+    await NimiLLM.cacheContextWindows(true, { signal: this.abortSignal });
     return messageArrayCompressor(this, this.constructPrompt(args), history);
   }
 
