@@ -88,17 +88,12 @@ class NimiLLM {
     let mainReady = false;
 
     for (const model of models) {
-      if (!model || typeof model.id !== "string") continue;
-      const limit = Number(model.context_window ?? model.nimi?.context_window ?? 0);
-      if (limit > 0) {
-        limits[model.id] = limit;
-        if (model.id === "main") {
-          limits.Nimi = limit;
-        }
-      }
-      if (model.id === "main") {
-        const textState = model.nimi?.capability_states?.["text.generate"]?.state;
-        mainReady = textState === "ready";
+      const slotId = model.nimi.slot_id;
+      const limit = model.context_window ?? model.nimi.context_window;
+      if (limit > 0) limits[slotId] = limit;
+      if (slotId === "main") {
+        if (limit > 0) limits.Nimi = limit;
+        mainReady = model.nimi.capability_states?.["text.generate"]?.state === "ready";
       }
     }
 
@@ -128,6 +123,7 @@ class NimiLLM {
         }
         NimiLLM.#lastSyncAt = Date.now();
       } catch (error) {
+        NimiLLM.#mainTextReady = false;
         console.log(`\x1b[36m[NimiLLM]\x1b[0m Failed to refresh model inventory:`, error.message);
       } finally {
         if (NimiLLM.#syncInFlight === run) NimiLLM.#syncInFlight = null;

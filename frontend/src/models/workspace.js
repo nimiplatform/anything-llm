@@ -321,8 +321,8 @@ const Workspace = {
       headers: baseHeaders(),
     });
 
-    const data = await response.json();
-    return data;
+    if (!response.ok) throw new Error("Could not load chat files.");
+    return response.json();
   },
   uploadLink: async function (slug, link) {
     const response = await fetch(`${API_BASE}/workspace/${slug}/upload-link`, {
@@ -400,7 +400,7 @@ const Workspace = {
   ttsMessage: async function (slug, chatId, signal = null) {
     return await fetch(`${API_BASE}/workspace/${slug}/tts/${chatId}`, {
       method: "GET",
-      cache: "no-cache",
+      cache: import.meta.env.VITE_NIMI_PERSONAL_APP ? "no-store" : "no-cache",
       headers: baseHeaders(),
       signal,
     })

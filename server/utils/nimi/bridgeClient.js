@@ -138,8 +138,10 @@ async function fetchModels({ signal } = {}) {
   const response = await bridgeFetch("/models", { method: "GET", signal });
   const headerRevision = response.headers.get("x-nimi-config-revision")?.trim() || "";
   const payload = await response.json();
-  const models = Array.isArray(payload?.data) ? payload.data : [];
-  const mainModel = models.find((m) => m?.id === "main") || models[0];
+  const models = payload.data.filter((model) =>
+    model?.nimi?.slot_id && model.id === `slot:${model.nimi.slot_id}`
+  );
+  const mainModel = models.find((model) => model.nimi.slot_id === "main");
   const configRevision =
     headerRevision ||
     (typeof mainModel?.nimi_config_revision === "string" && mainModel.nimi_config_revision.trim()) ||

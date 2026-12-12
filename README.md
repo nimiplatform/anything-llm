@@ -1,6 +1,6 @@
 ## Nimi workspace integration
 
-This checkout integrates AnythingLLM v1.21.0 (05e3446c). The Electron worker uses the existing Prisma 5.3.1 client and migration CLI against the App-owned SQLite database. The schema includes the upstream indexes, feedback, API scopes and roles. Generate the client with `pnpm --dir server exec prisma generate` before running the packaging tests. Nimi Home manages access to the personal workspace. Use the Nimi button on the side to select models and voices.
+This checkout integrates AnythingLLM v1.21.0 (05e3446c). The Electron worker uses the existing Prisma 5.3.1 client and migration CLI against the App-owned SQLite database. The schema includes the upstream indexes, feedback, API scopes and roles. Generate the client with `pnpm --dir server exec prisma generate` before running the packaging tests. Nimi Home manages access to the personal workspace. Select models and voices in Nimi Center.
 
 <a name="readme-top"></a>
 

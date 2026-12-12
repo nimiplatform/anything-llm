@@ -31,14 +31,16 @@ const ttsCachePath =
 
 const TTSAudioCache = {
   /**
-   * @param {{cacheKey: string}} provider
+   * @param {{cacheKey: string}|{getCacheKey: () => Promise<string|null>}} provider
    * @param {string} text
-   * @returns {string}
+   * @returns {Promise<string|null>}
    */
-  key: function (provider, text) {
+  key: async function (provider, text) {
+    const key = provider.getCacheKey ? await provider.getCacheKey() : provider.cacheKey;
+    if (!key) return null;
     return crypto
       .createHash("sha256")
-      .update(JSON.stringify([provider.cacheKey, text]))
+      .update(JSON.stringify([key, text]))
       .digest("hex");
   },
 
@@ -48,7 +50,7 @@ const TTSAudioCache = {
    * @returns {{filepath: string, mime: string}|null}
    */
   get: function (ttsAudio, key) {
-    if (ttsAudio?.key !== key) return null;
+    if (!key || ttsAudio?.key !== key) return null;
     if (!TTS_AUDIO_FILENAME_PATTERN.test(ttsAudio.filename)) return null;
 
     const filepath = path.resolve(ttsCachePath, ttsAudio.filename);

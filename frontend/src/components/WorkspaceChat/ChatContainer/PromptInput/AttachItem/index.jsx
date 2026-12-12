@@ -47,6 +47,7 @@ export default function AttachItem({
         setContextWindow(contextWindow);
         setCurrentTokens(currentContextTokenCount);
       })
+      .catch(() => setShowTooltip(false))
       .finally(() => {
         setIsLoading(false);
       });

@@ -33,6 +33,7 @@ export function rendererConfig(
   const outDir = path.resolve(appRoot, carrier === 'desktop' ? 'dist' : 'dist-web');
   return defineConfig({
     root,
+    envDir: false,
     cacheDir: path.resolve(root, 'node_modules/.vite', carrier),
     define: {
       'import.meta.env.VITE_NIMI_PERSONAL_APP': 'true',

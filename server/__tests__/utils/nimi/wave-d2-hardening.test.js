@@ -266,7 +266,7 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       }
       if (req.url === "/v1/models" && req.method === "GET") {
         const entry = {
-          id: "main",
+          id: "slot:main",
           object: "model",
           created: 1700000000,
           owned_by: "nimi-runtime",
@@ -282,9 +282,12 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
         };
         res.writeHead(200, {
           "content-type": "application/json",
-          "x-nimi-config-revision": revision,
+          ...(revision === "1" ? {} : { "x-nimi-config-revision": revision }),
         });
-        res.end(JSON.stringify({ object: "list", data: [entry] }));
+        res.end(JSON.stringify({ object: "list", data: [
+          { id: "slot:embed", nimi: { slot_id: "embed", revision: "9" } },
+          entry,
+        ] }));
         return;
       }
       res.writeHead(404).end();
@@ -296,6 +299,7 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       await NimiLLM.cacheContextWindows(true);
       expect(NimiLLM.configRevision).toBe("1");
       expect(NimiLLM.promptWindowLimit()).toBe(8192);
+      expect(await NimiLLM.isMainTextReady()).toBe(true);
       expect(new NimiLLM().promptWindowLimit()).toBe(8192);
 
       // Simulate user switching model in <nimi-shell> -> revision bumps to "2" with 131072 window
@@ -314,6 +318,64 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       expect(NimiLLM.promptWindowLimit()).toBe(4096);
     } finally {
       await server.close();
+    }
+  });
+
+  test("Nimi read-aloud cache follows speech voice changes independently of main", async () => {
+    const { TTSAudioCache } = require("../../../utils/TextToSpeech/audioCache");
+    const media = require("../../../utils/nimi/media");
+    let revision = "8";
+    const server = await startMockServer((_req, res) => {
+      const speech = {
+        id: "slot:speech",
+        nimi: {
+          slot_id: "speech", revision,
+          capability_states: { "audio.synthesize": { state: "ready" } },
+        },
+      };
+      res.writeHead(200, { "content-type": "application/json", "x-nimi-config-revision": "3" });
+      res.end(JSON.stringify({ data: revision ? [speech] : [] }));
+    });
+    try {
+      __setBridgeConfigForTest({ baseUrl: server.baseUrl, apiKey: "fixture-speech" });
+      const first = await TTSAudioCache.key(media, "Repeat");
+      expect(first).toBeTruthy();
+      expect(await TTSAudioCache.key(media, "Repeat")).toBe(first);
+      revision = "9";
+      expect(await TTSAudioCache.key(media, "Repeat")).not.toBe(first);
+      revision = "";
+      expect(await TTSAudioCache.key(media, "Repeat")).toBeNull();
+    } finally {
+      await server.close();
+    }
+  });
+
+  test("Nimi microphone input requires an existing workspace and never accepts the system path", async () => {
+    process.env.ANYTHINGLLM_NIMI_WORKER = "1";
+    const { Workspace } = require("../../../models/workspace");
+    const media = require("../../../utils/nimi/media");
+    const workspace = jest.spyOn(Workspace, "get").mockImplementation(async ({ slug }) =>
+      slug === "notes" ? { slug } : null
+    );
+    const transcribe = jest.spyOn(media, "transcribe").mockResolvedValue("my notes");
+    const app = express();
+    const router = express.Router();
+    systemEndpoints(router);
+    app.use("/api", router);
+    const server = await startMockServer(app);
+    try {
+      const body = new FormData();
+      body.append("audio", new Blob(["voice"], { type: "audio/webm" }), "audio.webm");
+      const send = (path) => fetch(`${server.origin}/api/${path}/transcribe-audio`, { method: "POST", body });
+      expect((await send("system")).status).toBe(404);
+      expect((await send("workspace/missing")).status).toBe(404);
+      expect(transcribe).not.toHaveBeenCalled();
+      expect(await (await send("workspace/notes")).json()).toEqual({ success: true, text: "my notes" });
+      expect(transcribe).toHaveBeenCalledWith(Buffer.from("voice"), "audio.webm");
+    } finally {
+      await server.close();
+      transcribe.mockRestore();
+      workspace.mockRestore();
     }
   });
 
@@ -489,7 +551,7 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       }
       if (req.url === "/v1/models") {
         res.writeHead(200, { "content-type": "application/json", "x-nimi-config-revision": "7" });
-        res.end(JSON.stringify({ object: "list", data: [{ id: "main", context_window: 16384, nimi_config_revision: "7" }] }));
+        res.end(JSON.stringify({ object: "list", data: [{ id: "slot:main", context_window: 16384, nimi_config_revision: "7", nimi: { slot_id: "main", revision: "7", capability_states: { "text.generate": { state: "ready" } } } }] }));
         return;
       }
       if (req.url === "/v1/chat/completions") {
@@ -528,12 +590,15 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       }
       if (req.url === "/v1/audio/speech") {
         const body = await readJsonBody(req);
+        expect(req.headers["x-nimi-slot-id"]).toBe("speech");
+        expect(body.model).toBe("speech");
         expect(body.voice).toBe("default");
         res.writeHead(200, { "content-type": "audio/mpeg" });
         res.end(Buffer.from("FAKE_MP3_BYTES"));
         return;
       }
       if (req.url === "/v1/audio/transcriptions") {
+        expect(req.headers["x-nimi-slot-id"]).toBe("transcribe");
         res.writeHead(200, { "content-type": "application/json" });
         res.end(JSON.stringify({ text: "transcribed hello" }));
         return;

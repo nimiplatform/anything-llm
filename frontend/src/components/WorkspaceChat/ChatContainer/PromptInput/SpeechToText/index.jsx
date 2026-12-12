@@ -11,7 +11,7 @@ import ServerSTT from "./ServerSTT";
  * @param {(textToAppend: string, autoSubmit: boolean) => void} props.sendCommand - The function to send the command
  * @returns {React.ReactElement|null} The SpeechToText component
  */
-export default function SpeechToText({ sendCommand }) {
+export default function SpeechToText({ workspaceSlug, sendCommand }) {
   const [provider, setProvider] = useState(null);
 
   useEffect(() => {
@@ -33,5 +33,6 @@ export default function SpeechToText({ sendCommand }) {
   if (provider === null) return null;
   if (provider === "native")
     return <Suspense><BrowserNativeSTT sendCommand={sendCommand} /></Suspense>;
-  return <ServerSTT sendCommand={sendCommand} />;
+  if (import.meta.env.VITE_NIMI_PERSONAL_APP && !workspaceSlug) return null;
+  return <ServerSTT workspaceSlug={workspaceSlug} sendCommand={sendCommand} />;
 }

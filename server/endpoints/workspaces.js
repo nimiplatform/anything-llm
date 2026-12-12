@@ -715,7 +715,7 @@ function workspaceEndpoints(app) {
         if (!text) return response.sendStatus(204).end();
 
         const TTSProvider = getTTSProvider();
-        const cacheKey = TTSAudioCache.key(TTSProvider, text);
+        const cacheKey = await TTSAudioCache.key(TTSProvider, text);
         let audio = TTSAudioCache.get(chatResponse.ttsAudio, cacheKey);
         if (!audio) {
           // Caching is best effort: the audio is still played when it cannot be saved.
@@ -749,7 +749,7 @@ function workspaceEndpoints(app) {
 
           const buffer = await TTSProvider.ttsBuffer(text);
           if (buffer === null) return response.sendStatus(204).end();
-          audio = await cacheAudio(buffer);
+          if (cacheKey) audio = await cacheAudio(buffer);
           if (!audio) {
             response.writeHead(200, {
               "Content-Type": getAudioFileInfo(buffer).mime,
@@ -767,9 +767,9 @@ function workspaceEndpoints(app) {
         console.error("Error processing the TTS request:", error);
         const reason = error.reasonCode?.toLowerCase().replaceAll("_", "-");
         if (process.env.ANYTHINGLLM_NIMI_WORKER === "1" && reason === "ai-provider-timeout")
-          return response.status(504).json({ message: "Read-aloud timed out. Try again or choose another speech model with the Nimi button on the side." });
+          return response.status(504).json({ message: "Read-aloud timed out. Try again or choose another speech model in Nimi Center." });
         if (process.env.ANYTHINGLLM_NIMI_WORKER === "1" && reason === "ai-voice-input-invalid")
-          return response.status(422).json({ message: "Use the Nimi button on the side to choose a voice for read-aloud." });
+          return response.status(422).json({ message: "Choose a voice for read-aloud in Nimi Center." });
         response.status(500).json({ message: "TTS could not be completed" });
       }
     }

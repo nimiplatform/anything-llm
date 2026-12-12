@@ -39,7 +39,7 @@ export const SHORTCUTS = {
   "⌘ + L": {
     translationKey: "llmPreferences",
     action: ({ navigate }) => {
-      if (import.meta.env.VITE_NIMI_PERSONAL_APP) getNimiShell()?.openModelDrawer("main");
+      if (import.meta.env.VITE_NIMI_PERSONAL_APP) getNimiShell()?.openCenter({ section: "models", slotId: "main" });
       else navigate(paths.settings.llmPreference());
     },
   },
@@ -70,7 +70,7 @@ export const SHORTCUTS = {
   "⌘ + Shift + L": {
     translationKey: "showLLMSelector",
     action: () => {
-      if (import.meta.env.VITE_NIMI_PERSONAL_APP) getNimiShell()?.openModelDrawer("main");
+      if (import.meta.env.VITE_NIMI_PERSONAL_APP) getNimiShell()?.openCenter({ section: "models", slotId: "main" });
       else window.dispatchEvent(new Event(TOGGLE_LLM_SELECTOR_EVENT));
     },
   },

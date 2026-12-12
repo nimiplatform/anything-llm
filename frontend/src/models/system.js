@@ -960,12 +960,16 @@ const System = {
    * for transcription. Returns the transcribed text or an error string.
    * @param {Blob} audioBlob - Recorded audio (e.g., audio/webm) to transcribe.
    * @param {string} [filename] - Filename hint for the upload.
+   * @param {string} [workspaceSlug] - Required for Nimi workspace access.
    * @returns {Promise<{text: string|null, error: string|null}>}
    */
-  transcribeAudio: async function (audioBlob, filename = "audio.webm") {
+  transcribeAudio: async function (audioBlob, filename = "audio.webm", workspaceSlug) {
+    const path = import.meta.env.VITE_NIMI_PERSONAL_APP
+      ? `/workspace/${encodeURIComponent(workspaceSlug)}/transcribe-audio`
+      : "/system/transcribe-audio";
     const formData = new FormData();
     formData.append("audio", audioBlob, filename);
-    return fetch(`${API_BASE}/system/transcribe-audio`, {
+    return fetch(`${API_BASE}${path}`, {
       method: "POST",
       headers: baseHeaders(),
       body: formData,

@@ -35,7 +35,7 @@ function readMap() {
  * @returns {string|null} The session's reasoning effort, or null for the provider default
  */
 export function getSessionReasoningEffort(workspaceSlug, threadSlug = null) {
-  if (!workspaceSlug) return null;
+  if (import.meta.env.VITE_NIMI_PERSONAL_APP || !workspaceSlug) return null;
   return readMap()[sessionKey(workspaceSlug, threadSlug)] ?? null;
 }
 
@@ -45,7 +45,7 @@ export function getSessionReasoningEffort(workspaceSlug, threadSlug = null) {
  * @param {string|null} effort - null clears the session's choice
  */
 export function setSessionReasoningEffort(workspaceSlug, threadSlug, effort) {
-  if (!workspaceSlug) return;
+  if (import.meta.env.VITE_NIMI_PERSONAL_APP || !workspaceSlug) return;
   try {
     const map = readMap();
     const key = sessionKey(workspaceSlug, threadSlug);

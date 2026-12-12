@@ -4,9 +4,9 @@ Create a workspace, upload a document and choose **Move to workspace** followed 
 
 ## Models and voices
 
-Use the **Nimi** button on the side to select text and embedding models. In the workspace's **Vector database** settings, **Accuracy Optimized** also uses the configured reranker. Choose the reranking model under **Accuracy Reranker** in the same menu. Reindex documents when changing embedding spaces.
+Open **Models** in **Nimi Center** to select text and embedding models. In the workspace's **Vector database** settings, **Accuracy Optimized** also uses the configured reranker. Choose the reranking model under **Accuracy Reranker** in the same menu. Reindex documents when changing embedding spaces.
 
-You can upload an audio recording as a document, read a reply aloud, or generate a picture with `/img`. Configure transcription, speech synthesis or image generation for the task you want. For read-aloud, select a voice in the **Read-Aloud Speech** model drawer.
+You can dictate a message in a workspace, upload an audio recording as a document, read a reply aloud, or generate a picture with `/img`. Configure transcription, speech synthesis or image generation for the task you want. For read-aloud, choose a voice under **Read-Aloud Speech** in **Nimi Center**.
 
 Use **Tools** to enable skills for `@agent`. Review the tool name and arguments before approving access to a database, an MCP server or another connected service. Scheduled tasks run while the desktop application and its Runtime session are available.
 

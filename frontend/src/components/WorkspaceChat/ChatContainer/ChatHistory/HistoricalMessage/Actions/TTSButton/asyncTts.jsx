@@ -29,7 +29,7 @@ export default function AsyncTTSMessage({ slug, chatId }) {
       playerRef?.current?.pause();
       return;
     }
-    if (audioSrc) {
+    if (audioSrc && !import.meta.env.VITE_NIMI_PERSONAL_APP) {
       playerRef.current.play();
       return;
     }
@@ -89,6 +89,10 @@ export default function AsyncTTSMessage({ slug, chatId }) {
     setupPlayer();
     return () => stopStream();
   }, []);
+
+  useEffect(() => {
+    if (audioSrc) return () => URL.revokeObjectURL(audioSrc);
+  }, [audioSrc]);
 
   if (!chatId) return null;
   return (

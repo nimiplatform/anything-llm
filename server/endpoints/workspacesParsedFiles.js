@@ -230,7 +230,10 @@ function workspaceParsedFilesEndpoints(app) {
         });
       } catch (e) {
         console.error(e.message, e);
-        return response.sendStatus(500).end();
+        return response.status(500).json({
+          success: false,
+          error: "Could not add this file to the chat.",
+        });
       }
     }
   );

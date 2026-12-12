@@ -155,10 +155,10 @@ test("supportsNativeToolCalling reflects GET /v1/models main text.generate ready
     configRevision: "1",
     models: [
       {
-        id: "main",
+        id: "slot:main",
         context_window: 32768,
         nimi_config_revision: "1",
-        nimi: { capability_states: { "text.generate": { state: "ready" } } },
+        nimi: { slot_id: "main", revision: "1", capability_states: { "text.generate": { state: "ready" } } },
       },
     ],
   });

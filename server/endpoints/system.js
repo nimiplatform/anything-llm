@@ -39,6 +39,7 @@ const {
   allowedUpdates,
 } = require("../utils/permissions/settingsAccess");
 const { validatedRequest } = require("../utils/middleware/validatedRequest");
+const { validWorkspaceSlug } = require("../utils/middleware/validWorkspace");
 const fs = require("fs");
 const path = require("path");
 const {
@@ -1631,9 +1632,15 @@ function systemEndpoints(app) {
     }
   );
 
+  const nimiWorkspace = process.env.ANYTHINGLLM_NIMI_WORKER === "1";
   app.post(
-    "/system/transcribe-audio",
-    [validatedRequest, flexUserRoleValid([ROLES.all]), handleAudioUpload],
+    nimiWorkspace ? "/workspace/:slug/transcribe-audio" : "/system/transcribe-audio",
+    [
+      validatedRequest,
+      flexUserRoleValid([ROLES.all]),
+      ...(nimiWorkspace ? [validWorkspaceSlug] : []),
+      handleAudioUpload,
+    ],
     async (request, response) => {
       try {
         if (!request.file?.buffer) {
@@ -1643,7 +1650,7 @@ function systemEndpoints(app) {
         }
 
         const provider = process.env.STT_PROVIDER || "native";
-        if (provider === "native") {
+        if (!nimiWorkspace && provider === "native") {
           return response.status(400).json({
             success: false,
             error:

@@ -94,10 +94,11 @@ function AttachmentItem({ attachment, onImageClick }) {
         data-tooltip-content={error}
         className={`relative flex items-center gap-x-1 rounded-lg bg-theme-attachment-error-bg border-none w-[180px] group`}
       >
-        <div className="invisible group-hover:visible absolute -top-[5px] -right-[5px] w-fit h-fit z-[10]">
+        <div className="absolute -top-[5px] -right-[5px] w-fit h-fit z-[10]">
           <button
             onClick={removeFileFromQueue}
             type="button"
+            aria-label={`Remove ${file.name}`}
             className="bg-white hover:bg-error hover:text-theme-attachment-text rounded-full p-1 flex items-center justify-center hover:border-transparent border border-theme-attachment-bg"
           >
             <X size={10} className="flex-shrink-0" />

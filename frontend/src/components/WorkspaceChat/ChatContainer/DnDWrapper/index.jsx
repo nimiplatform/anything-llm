@@ -249,96 +249,75 @@ function DnDFileUploader({ workspace, threadSlug, children }) {
   async function embedEligibleAttachments(newAttachments = []) {
     if (!mountedRef.current) return;
     window.dispatchEvent(new CustomEvent(ATTACHMENTS_PROCESSING_EVENT));
-    const promises = [];
+    const uploads = newAttachments.filter((item) => item.type === "upload");
+    const updateFile = (uid, changes) => {
+      setFiles((prev) =>
+        prev.map((item) => (item.uid === uid ? { ...item, ...changes } : item))
+      );
+    };
 
-    const { currentContextTokenCount, contextWindow } =
-      await Workspace.getParsedFiles(workspace.slug, threadSlug);
-    if (!mountedRef.current) return;
-    const workspaceContextWindow = contextWindow
-      ? Math.floor(contextWindow * Workspace.maxContextWindowLimit)
-      : Number.POSITIVE_INFINITY;
-    setMaxTokens(workspaceContextWindow);
+    try {
+      if (!uploads.length) return;
+      const { currentContextTokenCount, contextWindow } =
+        await Workspace.getParsedFiles(workspace.slug, threadSlug);
+      if (!mountedRef.current) return;
+      const workspaceContextWindow = contextWindow
+        ? Math.floor(contextWindow * Workspace.maxContextWindowLimit)
+        : Number.POSITIVE_INFINITY;
+      setMaxTokens(workspaceContextWindow);
 
-    let totalTokenCount = currentContextTokenCount;
-    let batchPendingFiles = [];
-
-    for (const attachment of newAttachments) {
-      // Images/attachments are chat specific.
-      if (attachment.type === "attachment") continue;
-
-      const formData = new FormData();
-      formData.append("file", attachment.file, attachment.file.name);
-      formData.append("threadSlug", threadSlug || null);
-      promises.push(
-        Workspace.parseFile(workspace.slug, formData).then(
-          async ({ response, data }) => {
-            if (!response.ok) {
-              const updates = {
+      let totalTokenCount = currentContextTokenCount;
+      const batchPendingFiles = [];
+      await Promise.all(
+        uploads.map(async (attachment) => {
+          try {
+            const formData = new FormData();
+            formData.append("file", attachment.file, attachment.file.name);
+            formData.append("threadSlug", threadSlug || null);
+            const { response, data } = await Workspace.parseFile(
+              workspace.slug,
+              formData
+            );
+            if (!mountedRef.current) return;
+            const file = data?.files?.[0];
+            if (!response.ok || !file) {
+              updateFile(attachment.uid, {
                 status: "failed",
-                error: data?.error ?? null,
-              };
-              setFiles((prev) =>
-                prev.map(
-                  (
-                    /** @type {Attachment} */
-                    prevFile
-                  ) =>
-                    prevFile.uid !== attachment.uid
-                      ? prevFile
-                      : { ...prevFile, ...updates }
-                )
-              );
+                error: data?.error || "Could not add this file to the chat.",
+              });
               return;
             }
-            // Will always be one file in the array
-            /** @type {ParsedFile} */
-            const file = data.files[0];
-
-            // Add token count for this file
-            // and add it to the batch pending files
             totalTokenCount += file.tokenCountEstimate;
             batchPendingFiles.push({
               attachment,
               parsedFileId: file.id,
               tokenCount: file.tokenCountEstimate,
             });
-
             if (totalTokenCount > workspaceContextWindow) {
               setTokenCount(totalTokenCount);
               setPendingFiles(batchPendingFiles);
               setShowWarningModal(true);
               return;
             }
-
-            // File is within limits, keep in parsed files
-            const result = { success: true, document: file };
-            const updates = {
-              status: result.success ? "added_context" : "failed",
-              error: result.error ?? null,
-              document: result.document,
-            };
-
-            setFiles((prev) =>
-              prev.map(
-                (
-                  /** @type {Attachment} */
-                  prevFile
-                ) =>
-                  prevFile.uid !== attachment.uid
-                    ? prevFile
-                    : { ...prevFile, ...updates }
-              )
-            );
+            updateFile(attachment.uid, { status: "added_context", document: file });
+          } catch {
+            if (mountedRef.current)
+              updateFile(attachment.uid, {
+                status: "failed",
+                error: "Could not upload this file. Check your connection.",
+              });
           }
-        )
+        })
       );
-    }
-
-    // Wait for all promises to resolve in some way before dispatching the event to unlock the send button
-    Promise.all(promises).finally(() => {
+    } catch {
+      if (mountedRef.current) {
+        for (const { uid } of uploads)
+          updateFile(uid, { status: "failed", error: "Could not load chat files." });
+      }
+    } finally {
       if (mountedRef.current)
         window.dispatchEvent(new CustomEvent(ATTACHMENTS_PROCESSED_EVENT));
-    });
+    }
   }
 
   // Handle modal actions

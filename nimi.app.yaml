@@ -79,9 +79,6 @@ remote_access:
     - path: /api/workspace/:slug/update
       methods: [POST]
       kind: http
-    - path: /api/workspace/:slug/llm-capabilities
-      methods: [GET]
-      kind: http
     - path: /api/workspace/:slug/is-agent-command-available
       methods: [GET]
       kind: http
@@ -110,6 +107,9 @@ remote_access:
       methods: [DELETE]
       kind: http
     - path: /api/workspace/:slug/chat-feedback/:chatId
+      methods: [POST]
+      kind: http
+    - path: /api/workspace/:slug/transcribe-audio
       methods: [POST]
       kind: http
     - path: /api/workspace/:slug/tts/:chatId

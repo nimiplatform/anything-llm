@@ -55,6 +55,9 @@ test('remote_access.routes allowlist strictly blocks privileged, admin, system, 
   const blockedHttpRoutes = [
     ['GET', '/api/system/local-files'],
     ['POST', '/api/system/update-env'],
+    ['POST', '/api/system/transcribe-audio'],
+    ['GET', '/api/workspace/demo/transcribe-audio'],
+    ['GET', '/api/workspace/demo/llm-capabilities'],
     ['POST', '/api/system/enable-multi-user'],
     ['POST', '/api/system/update-password'],
     ['GET', '/api/system/api-keys'],
@@ -96,6 +99,7 @@ test('remote_access.routes allowlist strictly blocks privileged, admin, system, 
     ['GET', '/api/workspace/demo/threads'],
     ['POST', '/api/workspace/demo/thread/t1/stream-chat'],
     ['GET', '/api/workspace/demo/tts/42'],
+    ['POST', '/api/workspace/demo/transcribe-audio'],
   ];
 
   for (const [method, routePath] of allowedHttpRoutes) {
@@ -155,6 +159,9 @@ test('createTunnelAuthForwarder enforces allowlist, rejects browser CSRF headers
     // Forbidden routes rejected with 403 before reaching backend
     for (const [method, forbiddenPath] of [
       ['POST', '/api/system/update-env'],
+      ['POST', '/api/system/transcribe-audio'],
+      ['GET', '/api/workspace/demo/transcribe-audio'],
+      ['GET', '/api/workspace/demo/llm-capabilities'],
       ['GET', '/api/mcp-servers/list'],
       ['GET', '/api/v1/workspaces'],
       ['GET', '/api/admin/users'],

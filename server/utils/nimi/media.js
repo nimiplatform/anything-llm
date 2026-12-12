@@ -1,7 +1,7 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
-const { createImage, createSpeech, createTranscription } = require("./bridgeClient");
+const { createImage, createSpeech, createTranscription, fetchModels } = require("./bridgeClient");
 
 async function transcribeWav(bytes) {
   const result = await createTranscription({
@@ -42,6 +42,15 @@ async function generateImage({ prompt, size, signal, images = [] }) {
 
 const imageGenerator = { generateImage, editImage: generateImage };
 
+async function getCacheKey() {
+  const { models } = await fetchModels();
+  // The global revision belongs to main. Voice changes bump speech independently.
+  const speech = models.find((model) => model.nimi.slot_id === "speech");
+  if (speech?.nimi.capability_states?.["audio.synthesize"]?.state !== "ready") return null;
+  const revision = speech.nimi.revision;
+  return revision && revision !== "0" ? "nimi:speech:" + revision : null;
+}
+
 async function ttsBuffer(text) {
   const { bytes } = await createSpeech({
     input: text,
@@ -52,4 +61,4 @@ async function ttsBuffer(text) {
   return bytes;
 }
 
-module.exports = { transcribe, ttsBuffer, NimiWhisper, imageGenerator };
+module.exports = { transcribe, getCacheKey, ttsBuffer, NimiWhisper, imageGenerator };

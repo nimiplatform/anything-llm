@@ -390,11 +390,13 @@ export default function PromptInput({
                       textareaRef={textareaRef}
                       visible={!agentSessionActive & showAgentCommand}
                     />
-                    <ReasoningEffortButton
-                      workspaceSlug={workspaceSlug ?? workspace?.slug}
-                      threadSlug={reasoningSessionSlug ?? threadSlug}
-                      centered={centered}
-                    />
+                    {!import.meta.env.VITE_NIMI_PERSONAL_APP && (
+                      <ReasoningEffortButton
+                        workspaceSlug={workspaceSlug ?? workspace?.slug}
+                        threadSlug={reasoningSessionSlug ?? threadSlug}
+                        centered={centered}
+                      />
+                    )}
                   </div>
                   <ToolsButton
                     showTools={showTools}
@@ -404,7 +406,10 @@ export default function PromptInput({
                   />
                 </div>
                 <div className="flex gap-x-2 items-center">
-                  <SpeechToText sendCommand={sendCommand} />
+                  <SpeechToText
+                    workspaceSlug={workspaceSlug ?? workspace?.slug}
+                    sendCommand={sendCommand}
+                  />
                   {isStreaming ? (
                     <StopGenerationButton />
                   ) : (

@@ -21,7 +21,7 @@ const MIME_CANDIDATES = [
  * @param {(textToAppend: string, autoSubmit: boolean) => void} props.sendCommand - The function to send the command
  * @returns {React.ReactElement} The ServerSTT component
  */
-export default function ServerSTT({ sendCommand }) {
+export default function ServerSTT({ workspaceSlug, sendCommand }) {
   const { t } = useTranslation();
   const [listening, setListening] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -75,6 +75,7 @@ export default function ServerSTT({ sendCommand }) {
         await uploadAndDispatch(
           blob,
           recorder.mimeType,
+          workspaceSlug,
           sendCommand,
           setProcessing,
           t
@@ -89,7 +90,7 @@ export default function ServerSTT({ sendCommand }) {
       console.error("Failed to start microphone:", e);
       showToast(t("chat_window.stt_mic_denied"), "error", { clear: true });
     }
-  }, [sendCommand, t]);
+  }, [workspaceSlug, sendCommand, t]);
 
   return (
     <MicButton
@@ -104,6 +105,7 @@ export default function ServerSTT({ sendCommand }) {
 async function uploadAndDispatch(
   blob,
   mimeType,
+  workspaceSlug,
   sendCommand,
   setProcessing,
   t
@@ -112,7 +114,8 @@ async function uploadAndDispatch(
   const extension = mimeType.includes("ogg") ? "ogg" : "webm";
   const { text, error } = await System.transcribeAudio(
     blob,
-    `audio.${extension}`
+    `audio.${extension}`,
+    workspaceSlug
   );
   setProcessing(false);
 
