@@ -1,6 +1,6 @@
 ## Nimi workspace integration
 
-This checkout integrates AnythingLLM v1.21.0 (05e3446c). The Electron worker uses the existing Prisma 5.3.1 client and migration CLI against the App-owned SQLite database. The schema includes the upstream indexes, feedback, API scopes and roles. Generate the client with `pnpm --dir server exec prisma generate` before running the packaging tests. Nimi Home manages model selection and access to the personal workspace.
+This checkout integrates AnythingLLM v1.21.0 (05e3446c). The Electron worker uses the existing Prisma 5.3.1 client and migration CLI against the App-owned SQLite database. The schema includes the upstream indexes, feedback, API scopes and roles. Generate the client with `pnpm --dir server exec prisma generate` before running the packaging tests. Nimi Home manages access to the personal workspace. Use the Nimi button on the side to select models and voices.
 
 <a name="readme-top"></a>
 
@@ -56,7 +56,7 @@ Chat with your docs. Automate complex workflows with AI Agents. Hyper-configurab
 
 ### Developing this fork with Nimi Home
 
-Start a compatible Nimi Home, sign in and enable Developer Mode. Use the Node and pnpm versions declared in the root package manifest. The development lockfile uses the complete Nimi candidate archives named in `pnpm-workspace.yaml` in the shared `nimi/.nimi/local/pc-wave-tarballs/` directory. The Windows native binding must match Kit. Audio import and microphone recordings use FFmpeg on the developer machine.
+Start a compatible Nimi Home, sign in and enable Developer Mode. Use the Node and pnpm versions declared in the root package manifest. The root lockfile resolves public Nimi packages. The root, frontend, server and collector use Node 24.24.0. Audio import and microphone recordings use FFmpeg on the developer machine.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -65,7 +65,7 @@ pnpm --filter anything-llm-server exec prisma generate --schema prisma/schema.pr
 pnpm dev
 ```
 
-To reopen development data, run `pnpm exec nimi-app dev --list-registrations` and then `pnpm dev -- --resume <selector>` with the current selector. Run `pnpm exec nimi-app check` and `pnpm exec nimi-app test` for the development checks. Model setup, voices and data storage are described in [the app introduction](NIMI_APP.md).
+To reopen development data, run `pnpm exec nimi-app dev --list-registrations` and then `pnpm dev -- --resume <selector>` with the current selector. Run `pnpm exec nimi-app check --production` and `pnpm run test:app` for the development checks. Model setup, voices and data storage are described in [the app introduction](NIMI_APP.md).
 
 ### Product Overview
 
