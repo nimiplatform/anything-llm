@@ -232,6 +232,7 @@ build:
       build_command: pnpm run build:electron:production
 metadata:
   icon: assets/app-icon.png
+  release_notes: NIMI_RELEASE_NOTES.md
   author: Timothy Carambat (Mintplex Labs) and AnythingLLM contributors
   homepage_url: https://github.com/nimiplatform/anything-llm
   support_url: https://github.com/nimiplatform/anything-llm/issues

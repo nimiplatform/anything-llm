@@ -1,5 +1,4 @@
 const { TextSplitter } = require("../../../utils/TextSplitter");
-const _ = require("lodash");
 
 describe("TextSplitter", () => {
   test("should split long text into n sized chunks", async () => {

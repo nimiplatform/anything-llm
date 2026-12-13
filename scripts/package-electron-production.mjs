@@ -26,15 +26,12 @@ const NATIVE_ARCH = MACOS_BUILD ? 'arm64' : 'x64';
 const NATIVE_BINDING_PACKAGE = MACOS_BUILD ? '@nimiplatform/kit-protected-local-darwin-arm64' : '@nimiplatform/kit-protected-local-win32-x64';
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputRoot = path.join(appRoot, 'dist-electron-package');
+const ENVIRONMENT_FILE = /^\.env(?:\.|$)/iu;
 
 const ANYTHINGLLM_SERVER_EXCLUDES = new Set([
   'node_modules',
   '__tests__',
   'storage',
-  '.env',
-  '.env.development',
-  '.env.local',
-  '.env.example',
   '.flowconfig',
   '.gitignore',
   '.nvmrc',
@@ -49,10 +46,6 @@ const ANYTHINGLLM_COLLECTOR_EXCLUDES = new Set([
   '__tests__',
   'storage',
   'hotdir',
-  '.env',
-  '.env.development',
-  '.env.local',
-  '.env.example',
   '.gitignore',
   '.nvmrc',
   'eslint.config.mjs',
@@ -189,6 +182,7 @@ export async function runElectronProductionPackaging() {
       appVersion: RESOURCE_VERSION,
       buildVersion: RESOURCE_VERSION,
       electronVersion: electronPackage.version,
+      download: { checksums: requireFromApp('electron/checksums.json') },
       out: outputRoot,
       tmpdir: packagerTempRoot,
       overwrite: false,
@@ -239,9 +233,11 @@ export async function runElectronProductionPackaging() {
     packageCompleted = true;
     process.stdout.write(`[nimi-app] Electron production package: ${expectedPackageRoot}\n`);
   } finally {
-    const cleanupTasks = [rm(stagingRoot, { recursive: true, force: true })];
-    if (!packageCompleted) cleanupTasks.push(rm(outputRoot, { recursive: true, force: true }));
-    await Promise.all(cleanupTasks);
+    try {
+      await rm(stagingRoot, { recursive: true, force: true });
+    } finally {
+      if (!packageCompleted) await rm(outputRoot, { recursive: true, force: true });
+    }
   }
 }
 
@@ -474,35 +470,29 @@ async function copyWorkspaceSubtree(sourceDir, destinationDir, excludedRootEntri
       recursive: true,
       dereference: true,
       force: false,
+      filter: (src) => !ENVIRONMENT_FILE.test(path.basename(src)),
     });
   }
 }
 
-async function stagePlannedNodeModules(placements, destinationPackageRoot, { includePrismaGeneratedClient = false, concurrency = 16 } = {}) {
-  const byDepth = new Map();
-  for (const item of placements) {
-    if (!byDepth.has(item.depth)) byDepth.set(item.depth, []);
-    byDepth.get(item.depth).push(item);
-  }
-  const depths = [...byDepth.keys()].sort((a, b) => a - b);
-  for (const depth of depths) {
-    const batch = byDepth.get(depth);
-    let cursor = 0;
-    const workerCount = Math.min(concurrency, batch.length);
-    await Promise.all(Array.from({ length: workerCount }, async () => {
-      while (cursor < batch.length) {
-        const item = batch[cursor];
-        cursor += 1;
-        const destination = path.join(destinationPackageRoot, item.relDest);
-        await mkdir(path.dirname(destination), { recursive: true });
-        await cp(item.realPath, destination, {
-          recursive: true,
-          dereference: true,
-          force: true,
-          filter: (src) => path.basename(src) !== '.bin',
-        });
-      }
-    }));
+async function stagePlannedNodeModules(placements, destinationPackageRoot, { includePrismaGeneratedClient = false } = {}) {
+  // Place parents before nested dependencies and keep only one recursive copy in flight.
+  for (const item of placements.toSorted((a, b) => a.depth - b.depth)) {
+    const destination = path.join(destinationPackageRoot, item.relDest);
+    await mkdir(path.dirname(destination), { recursive: true });
+    await cp(item.realPath, destination, {
+      recursive: true,
+      dereference: true,
+      force: true,
+      // Both worker dependency trees share the native archive's ZIP32
+      // entry budget. Keep runtime assets and notices, omit build inputs.
+      filter: (src) => {
+        const name = path.basename(src);
+        if (name === '.bin' || ENVIRONMENT_FILE.test(name)) return false;
+        if (/\.(?:map|[cm]?tsx?|h|hh|hpp|c|cc|cpp|gyp)$/iu.test(name)) return false;
+        return path.dirname(src) !== item.realPath || !['test', 'tests', '__tests__'].includes(name);
+      },
+    });
   }
 
   if (includePrismaGeneratedClient) {

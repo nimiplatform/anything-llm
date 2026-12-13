@@ -12,7 +12,7 @@ import {
   ANYTHINGLLM_MANIFEST_TUNNEL_ROUTES,
   ANYTHINGLLM_TUNNEL_ROUTES,
   createTunnelAuthForwarder,
-} from '../dist-electron/tunnel-bridge.js';
+} from '../src-electron/tunnel-bridge.ts';
 
 const appRoot = path.resolve(import.meta.dirname, '..');
 

@@ -64,7 +64,7 @@ if (process.platform === 'win32') {
   app.setAppUserModelId(IS_PRODUCTION_BUNDLE ? NATIVE_BUNDLE_IDENTIFIER : `ai.nimi.dev.apps.${APP_ID}`);
 }
 const chromeHost = createNimiElectronAppChromeHost({
-  metadata: { name: 'AnythingLLM', version: '1.20.0' },
+  metadata: { name: 'AnythingLLM', version: app.getVersion() },
   titleBarStyle: 'native',
   allowedRendererUrls,
   app,

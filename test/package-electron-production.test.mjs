@@ -102,6 +102,14 @@ test('stageAnythingLlmResources stages self-contained resources/anythingllm/{ser
       JSON.stringify({ name: 'express', version: '4.21.2', main: 'index.js' }),
     );
     await writeFile(path.join(expressStoreDir, 'index.js'), 'module.exports = { express: true };\n');
+    await mkdir(path.join(expressStoreDir, 'test'));
+    await mkdir(path.join(expressStoreDir, 'lib', 'test'), { recursive: true });
+    for (const file of ['.env', '.env.msu-silo', 'test/fixture.js', 'index.d.cts', 'index.ts', 'index.js.map', 'binding.gyp', 'native.h', 'native.cc']) {
+      await writeFile(path.join(expressStoreDir, file), 'build input');
+    }
+    for (const file of ['LICENSE', 'lib/test/index.js', 'native.node', 'native.dll', 'native.dylib', 'data.json']) {
+      await writeFile(path.join(expressStoreDir, file), 'runtime');
+    }
 
     // Multi-version conflict: server uses shared-lib@1, consumer uses shared-lib@2
     const sharedV1Dir = path.join(pnpmStore, 'shared-lib@1.0.0', 'node_modules', 'shared-lib');
@@ -178,6 +186,7 @@ test('stageAnythingLlmResources stages self-contained resources/anythingllm/{ser
     await writeFile(path.join(collectorSrc, '__tests__', 'x.test.js'), '// excluded\n');
     await writeFile(path.join(collectorSrc, 'storage', 'local.tmp'), 'excluded');
     await writeFile(path.join(collectorSrc, 'hotdir', 'upload.pdf'), 'excluded');
+    await writeFile(path.join(collectorSrc, '.env.test'), 'excluded');
     await linkDir(expressStoreDir, path.join(collectorSrc, 'node_modules', 'express'));
     await linkDir(eslintStoreDir, path.join(collectorSrc, 'node_modules', 'eslint'));
 
@@ -191,6 +200,7 @@ test('stageAnythingLlmResources stages self-contained resources/anythingllm/{ser
 
     await assertNoSymlinks(anythingLlmTarget);
     await assertPackagedAnythingLlmResources(resourcesRoot);
+    assert.ok(!(await readdir(path.join(anythingLlmTarget, 'collector'))).includes('.env.test'));
 
     // Verify conflict-isolated runtime resolution inside staged resources/anythingllm/server
     const stagedRequireServer = createRequire(path.join(anythingLlmTarget, 'server', 'package.json'));
@@ -201,6 +211,13 @@ test('stageAnythingLlmResources stages self-contained resources/anythingllm/{ser
 
     const stagedRequireCollector = createRequire(path.join(anythingLlmTarget, 'collector', 'package.json'));
     assert.equal(stagedRequireCollector('express').express, true);
+    for (const stagedRequire of [stagedRequireServer, stagedRequireCollector]) {
+      const dir = path.dirname(stagedRequire.resolve('express'));
+      assert.deepEqual((await readdir(dir)).sort(), [
+        'LICENSE', 'data.json', 'index.js', 'lib', 'native.dll', 'native.dylib', 'native.node', 'package.json',
+      ]);
+      assert.equal(await readFile(path.join(dir, 'lib/test/index.js'), 'utf8'), 'runtime');
+    }
 
     // Verify assertPackagedAnythingLlmResources fails closed when required resource is missing
     await rm(path.join(anythingLlmTarget, 'server', 'prisma', 'schema.prisma'));
