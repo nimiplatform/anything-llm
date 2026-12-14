@@ -1,0 +1,25 @@
+diff --git a/dist/util.js b/dist/util.js
+--- a/dist/util.js
++++ b/dist/util.js
+@@ -115,7 +115,7 @@ export async function walk(dirPath) {
+     debugLog('Walking... ' + dirPath);
+     async function _walkAsync(dirPath) {
+         const children = await fs.promises.readdir(dirPath);
+-        return await Promise.all(children.map(async (child) => {
++        async function visit(child) {
+             const filePath = path.resolve(dirPath, child);
+             const stat = await fs.promises.lstat(filePath);
+             if (stat.isFile()) {
+@@ -138,7 +138,11 @@ export async function walk(dirPath) {
+                 return walkResult;
+             }
+             return null;
+-        }));
++        }
++        // Probe one file at a time, including across nested dependency trees.
++        const results = [];
++        for (const child of children) results.push(await visit(child));
++        return results;
+     }
+     const allPaths = await _walkAsync(dirPath);
+     return compactFlattenedList(allPaths);
