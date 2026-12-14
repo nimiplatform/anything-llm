@@ -1,4 +1,4 @@
-# AnythingLLM 1.20.1 for Nimi
+# AnythingLLM 1.20.2 for Nimi
 
 Create a workspace on your primary PC, add documents and ask a question. Open **Sources** below the answer to check the original passages.
 
