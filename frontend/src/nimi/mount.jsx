@@ -2,6 +2,11 @@ import React, { Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { waitForNimiShell } from "@nimiplatform/app-shell";
 import { bindWorkspaceApi } from "../utils/constants";
+import {
+  clearPromptInputStorage,
+  resolvePromptInputScope,
+  setPromptInputScope,
+} from "../utils/promptInputStorage";
 import "./shell.css";
 
 const Workspace = lazy(() => import("../workspace-router"));
@@ -20,9 +25,16 @@ function DesktopWorkspace({ scope, requestWorkspace }) {
     let active = true;
     setError("");
     requestWorkspace()
-      .then(({ apiUrl }) => {
+      .then(({ apiUrl, workspaceId }) => {
         if (active && !scope.signal.aborted) {
           bindWorkspaceApi(apiUrl);
+          setPromptInputScope(
+            resolvePromptInputScope({
+              carrier: "desktop",
+              viewKey: scope.viewKey,
+              workspaceId,
+            })
+          );
           setReady(true);
         }
       })
@@ -84,21 +96,30 @@ function WebWorkspace({ viewKey }) {
 function AppShellFrame({ carrier, requestWorkspace }) {
   const [scope, setScope] = useState(null);
   const [viewKey, setViewKey] = useState(null);
+  const [draftScope, setDraftScope] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
     let cleanup = null;
+    let lastViewKey = null;
 
     void waitForNimiShell({ signal: controller.signal })
       .then((shell) => {
         if (controller.signal.aborted) return;
         const clear = () => {
+          lastViewKey = null;
+          clearPromptInputStorage();
           setScope(null);
           setViewKey(null);
+          setDraftScope(null);
         };
         const sync = () => {
           const snap = shell.snapshot;
-          if (!snap || snap.pendingRevocation || snap.identity.status !== "signed-in") {
+          if (
+            !snap ||
+            snap.pendingRevocation ||
+            snap.identity.status !== "signed-in"
+          ) {
             clear();
             return;
           }
@@ -106,16 +127,28 @@ function AppShellFrame({ carrier, requestWorkspace }) {
             snap.runtime.status === "connected"
               ? snap.runtime.scope
               : carrier === "web"
-                ? snap.webView?.scope ?? null
+                ? (snap.webView?.scope ?? null)
                 : null;
           const nextViewKey =
             carrier === "web"
-              ? snap.webView?.viewKey ?? null
-              : nextScope?.viewKey ?? null;
+              ? (snap.webView?.viewKey ?? null)
+              : (nextScope?.viewKey ?? null);
           if (!nextViewKey) {
             clear();
             return;
           }
+          if (carrier === "web") {
+            const nextDraftScope = resolvePromptInputScope({
+              carrier,
+              snapshot: snap,
+              viewKey: nextViewKey,
+            });
+            setPromptInputScope(nextDraftScope);
+            setDraftScope(nextDraftScope);
+          } else if (lastViewKey !== null && lastViewKey !== nextViewKey) {
+            setPromptInputScope(null);
+          }
+          lastViewKey = nextViewKey;
           setScope(nextScope);
           setViewKey(nextViewKey);
         };
@@ -134,6 +167,7 @@ function AppShellFrame({ carrier, requestWorkspace }) {
     return () => {
       controller.abort();
       cleanup?.();
+      setPromptInputScope(null);
     };
   }, [carrier]);
 
@@ -141,9 +175,18 @@ function AppShellFrame({ carrier, requestWorkspace }) {
     <div className="anythingllm-shell">
       <div className="anythingllm-workspace">
         {carrier === "web" ? (
-          <WebWorkspace key={viewKey ?? "signed-out"} viewKey={viewKey} />
+          <WebWorkspace
+            key={
+              draftScope && viewKey ? `${draftScope}:${viewKey}` : "signed-out"
+            }
+            viewKey={viewKey}
+          />
         ) : (
-          <DesktopWorkspace key={viewKey ?? "signed-out"} scope={scope} requestWorkspace={requestWorkspace} />
+          <DesktopWorkspace
+            key={viewKey ?? "signed-out"}
+            scope={scope}
+            requestWorkspace={requestWorkspace}
+          />
         )}
       </div>
     </div>

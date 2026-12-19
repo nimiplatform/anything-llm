@@ -1,10 +1,6 @@
 import React, { useState, createContext, useEffect } from "react";
-import {
-  AUTH_TIMESTAMP,
-  AUTH_TOKEN,
-  AUTH_USER,
-  USER_PROMPT_INPUT_MAP,
-} from "@/utils/constants";
+import { AUTH_TIMESTAMP, AUTH_TOKEN, AUTH_USER } from "@/utils/constants";
+import { clearPromptInputStorage } from "@/utils/promptInputStorage";
 import System from "./models/system";
 import { useNavigate } from "react-router-dom";
 import { safeJsonParse } from "@/utils/request";
@@ -36,7 +32,7 @@ export function AuthProvider(props) {
       localStorage.removeItem(AUTH_USER);
       localStorage.removeItem(AUTH_TOKEN);
       localStorage.removeItem(AUTH_TIMESTAMP);
-      localStorage.removeItem(USER_PROMPT_INPUT_MAP);
+      clearPromptInputStorage();
       setStore({ user: null, authToken: null });
     },
   });
@@ -56,7 +52,7 @@ export function AuthProvider(props) {
         localStorage.removeItem(AUTH_USER);
         localStorage.removeItem(AUTH_TOKEN);
         localStorage.removeItem(AUTH_TIMESTAMP);
-        localStorage.removeItem(USER_PROMPT_INPUT_MAP);
+        clearPromptInputStorage();
         setStore({ user: null, authToken: null });
         navigate("/login");
         return;

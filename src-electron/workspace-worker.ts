@@ -27,7 +27,7 @@ export class WorkspaceWorker {
     return this.apiOrigin;
   }
 
-  async start(): Promise<{ apiUrl: string; origin: string }> {
+  async start(): Promise<{ apiUrl: string; origin: string; workspaceId: string }> {
     const signal = this.controller.signal;
     const reference = 'anythingllm/workspace.json';
     const record = await this.services.storage.readJson(reference).catch((error) => {
@@ -114,7 +114,7 @@ export class WorkspaceWorker {
       COLLECTOR_PORT: String(collectorPort),
     });
     this.apiOrigin = `http://127.0.0.1:${serverPort}`;
-    return { apiUrl: `${this.apiOrigin}/api`, origin: this.apiOrigin };
+    return { apiUrl: `${this.apiOrigin}/api`, origin: this.apiOrigin, workspaceId: id };
   }
 
   private spawn(file: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): ChildProcess {

@@ -9,7 +9,7 @@ export const COMPLETE_QUESTIONNAIRE = "anythingllm_completed_questionnaire";
 export const SEEN_DOC_PIN_ALERT = "anythingllm_pinned_document_alert";
 export const SEEN_WATCH_ALERT = "anythingllm_watched_document_alert";
 export const LAST_VISITED_WORKSPACE = "anythingllm_last_visited_workspace";
-export const USER_PROMPT_INPUT_MAP = "anythingllm_user_prompt_input_map";
+export { USER_PROMPT_INPUT_MAP } from "./promptInputStorage";
 export const PENDING_HOME_MESSAGE = "anythingllm_pending_home_message";
 export const SESSION_REASONING_EFFORT_MAP =
   "anythingllm_session_reasoning_effort_map";

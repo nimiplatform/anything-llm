@@ -50,7 +50,7 @@ const rendererUrl = developmentRendererUrl || productionRendererUrl;
 const allowedRendererUrls = [rendererUrl];
 
 let worker: WorkspaceWorkerType | undefined;
-let workspace: Promise<{ apiUrl: string; origin: string }> | undefined;
+let workspace: Promise<{ apiUrl: string; origin: string; workspaceId: string }> | undefined;
 let tunnelForwarder: TunnelAuthForwarder | undefined;
 let tunnelProxy: NimiElectronLocalAppTunnelProxy | undefined;
 let sessionGeneration = 0;
@@ -87,7 +87,7 @@ void app.whenReady().then(async () => {
     appCommandHandlers: {
       'anythingllm.workspace': async () => {
         const ready = await ensureWorkspace();
-        return { apiUrl: ready.apiUrl };
+        return { apiUrl: ready.apiUrl, workspaceId: ready.workspaceId };
       },
     },
     onSessionReady: () => {
@@ -104,7 +104,7 @@ void app.whenReady().then(async () => {
     },
   });
 
-  async function ensureWorkspace(): Promise<{ apiUrl: string; origin: string }> {
+  async function ensureWorkspace(): Promise<{ apiUrl: string; origin: string; workspaceId: string }> {
     if (worker?.controller.signal.aborted) {
       worker = undefined;
       workspace = undefined;
