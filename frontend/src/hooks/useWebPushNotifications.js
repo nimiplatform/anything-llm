@@ -54,7 +54,7 @@ export async function subscribeToPushNotifications(askToEnable = true) {
     if (!publicKey) return log("No public key found or generated");
 
     const swReg = await navigator.serviceWorker.register(
-      `/service-workers/push-notifications.js?v=${SW_VERSION}`
+      `${import.meta.env.NIMI_WEB_RELEASE_PATH ?? ""}/service-workers/push-notifications.js?v=${SW_VERSION}`
     );
 
     // Check for updates

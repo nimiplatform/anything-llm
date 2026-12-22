@@ -12,7 +12,7 @@ function paletteScale(name, extraSteps = {}) {
   )
 }
 
-/** @type {import('tailwindcss').Config} */
+/** @satisfies {import('tailwindcss').Config} */
 export default {
   darkMode: "class",
   content: {

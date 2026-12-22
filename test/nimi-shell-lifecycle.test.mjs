@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  REVOCATION_REASON_CODES,
   createNimiShellLifecycleController,
-  resolveStableViewKey,
 } from '../frontend/src/nimi/sessionLifecycle.js';
 import {
   extractNimiImageCapabilityFromConfig,
@@ -25,9 +23,7 @@ function createFakeShell(initialSnapshot) {
       snapshot = next;
     },
     get scope() {
-      return snapshot?.runtime?.status === 'connected'
-        ? snapshot.runtime.scope
-        : (snapshot?.webView?.scope ?? null);
+      return snapshot?.view?.scope ?? null;
     },
     getSlotState(slotId) {
       return slotStates.get(slotId) ?? null;
@@ -64,57 +60,14 @@ function makeScope(viewKey, extras = {}) {
   };
 }
 
-test('resolveStableViewKey uses unified priority without mixing scope.viewKey, webView.viewKey, and identity.viewKey', () => {
-  const scope = { viewKey: 'connection-1' };
-  const webSnapshot = {
-    identity: { status: 'signed-in', viewKey: 'identity-1' },
-    runtime: { status: 'connected', scope },
-    webView: { viewKey: 'web-1-1', scope },
-  };
-  assert.equal(
-    resolveStableViewKey({ detail: { viewKey: 'web-1-1' }, snapshot: webSnapshot, scope }),
-    'web-1-1',
-  );
-  assert.equal(
-    resolveStableViewKey({ detail: null, snapshot: webSnapshot, scope }),
-    'web-1-1',
-  );
-
-  // Desktop (webView === null) stays consistent across nimi:scope-change and same-tick nimi:state-change
-  const desktopSnapshot = {
-    identity: { status: 'signed-in', viewKey: 'identity-1' },
-    runtime: { status: 'connected', scope },
-    webView: null,
-  };
-  assert.equal(
-    resolveStableViewKey({ detail: { viewKey: 'connection-1' }, snapshot: desktopSnapshot, scope }),
-    'connection-1',
-  );
-  assert.equal(
-    resolveStableViewKey({ detail: null, snapshot: desktopSnapshot, scope }),
-    'connection-1',
-  );
-
-  // Never falls back to identity.viewKey when disconnected
-  const signedInDisconnected = {
-    identity: { status: 'signed-in', viewKey: 'identity-1' },
-    runtime: { status: 'disconnected' },
-    webView: null,
-  };
-  assert.equal(
-    resolveStableViewKey({ detail: null, snapshot: signedInDisconnected, scope: null }),
-    null,
-  );
-});
-
 test('Desktop carrier keeps viewKey identical across nimi:scope-change and same-tick nimi:state-change without spurious view change', () => {
   const { scope } = makeScope('connection-1');
   const shell = createFakeShell({
     identity: { status: 'checking' },
     runtime: { status: 'disconnected' },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: null,
+    view: null,
   });
 
   const events = [];
@@ -132,9 +85,9 @@ test('Desktop carrier keeps viewKey identical across nimi:scope-change and same-
   const connectedSnapshot = {
     identity: { status: 'signed-in', viewKey: 'identity-1', user: { displayName: 'Alice' } },
     runtime: { status: 'connected', scope },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: null,
+    view: { viewKey: scope.viewKey, scope },
   };
   shell.snapshot = connectedSnapshot;
   lifecycle.sync(new CustomEvent('nimi:scope-change', {
@@ -155,9 +108,9 @@ test('Web carrier preserves mounted viewKey across transient-disconnect and reco
   const shell = createFakeShell({
     identity: { status: 'signed-in', viewKey: 'identity-1', user: { accountId: 'acct-a' } },
     runtime: { status: 'connected', scope: conn1.scope },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: { viewKey: 'web-1-1', scope: conn1.scope },
+    view: { viewKey: 'web-1-1', scope: conn1.scope },
   });
 
   const events = [];
@@ -171,14 +124,14 @@ test('Web carrier preserves mounted viewKey across transient-disconnect and reco
   lifecycle.sync();
   assert.deepEqual(events.at(-1), { kind: 'state', viewKey: 'web-1-1', viewChanged: false, hasScope: true });
 
-  // Transient disconnect: retained=true, scope=null, webView.viewKey stays web-1-1
+  // Transient disconnect: retained=true, scope=null, view.viewKey stays web-1-1
   conn1.controller.abort();
   const recoveringSnap = {
     identity: { status: 'signed-in', viewKey: 'identity-1', user: { accountId: 'acct-a' } },
     runtime: { status: 'recovering' },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: { viewKey: 'web-1-1', scope: null },
+    view: { viewKey: 'web-1-1', scope: null },
   };
   shell.snapshot = recoveringSnap;
   lifecycle.sync(new CustomEvent('nimi:scope-change', {
@@ -196,9 +149,9 @@ test('Web carrier preserves mounted viewKey across transient-disconnect and reco
   const reconnectedSnap = {
     identity: { status: 'signed-in', viewKey: 'identity-1', user: { accountId: 'acct-a' } },
     runtime: { status: 'connected', scope: conn2.scope },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: { viewKey: 'web-1-1', scope: conn2.scope },
+    view: { viewKey: 'web-1-1', scope: conn2.scope },
   };
   shell.snapshot = reconnectedSnap;
   lifecycle.sync(new CustomEvent('nimi:scope-change', {
@@ -219,9 +172,9 @@ test('manual-disconnect followed by nimi:state-change-only explicit signed-out c
   const shell = createFakeShell({
     identity: { status: 'signed-in', viewKey: 'identity-1', user: { accountId: 'acct-a' } },
     runtime: { status: 'connected', scope: conn1.scope },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: { viewKey: 'web-1-1', scope: conn1.scope },
+    view: { viewKey: 'web-1-1', scope: conn1.scope },
   });
 
   const events = [];
@@ -237,9 +190,9 @@ test('manual-disconnect followed by nimi:state-change-only explicit signed-out c
   const manualDisconnectSnap = {
     identity: { status: 'signed-in', viewKey: 'identity-1', user: { accountId: 'acct-a' } },
     runtime: { status: 'disconnected', reason: 'manual-disconnect' },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: null,
+    view: null,
   };
   shell.snapshot = manualDisconnectSnap;
   lifecycle.sync(new CustomEvent('nimi:scope-change', {
@@ -254,9 +207,9 @@ test('manual-disconnect followed by nimi:state-change-only explicit signed-out c
   const signedOutSnap = {
     identity: { status: 'signed-out' },
     runtime: { status: 'disconnected', reason: 'signed-out' },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: null,
+    view: null,
   };
   shell.snapshot = signedOutSnap;
   lifecycle.sync(new CustomEvent('nimi:state-change', {
@@ -266,15 +219,15 @@ test('manual-disconnect followed by nimi:state-change-only explicit signed-out c
   assert.equal(lifecycle.isRevocationLatched(), false);
 });
 
-test('revoked checks pendingRevocation & revocation reason codes FIRST, latches against stale state-change, and clears latch on state-change-only explicit signed-out', () => {
+test('revocation takes precedence over signed-out, latches against stale state-change, and clears latch on state-change-only explicit signed-out', () => {
   const conn1 = makeScope('connection-1');
   const conn2 = makeScope('connection-2');
   const shell = createFakeShell({
     identity: { status: 'signed-in', viewKey: 'identity-1', user: { accountId: 'acct-a' } },
     runtime: { status: 'connected', scope: conn1.scope },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: { viewKey: 'web-1-1', scope: conn1.scope },
+    view: { viewKey: 'web-1-1', scope: conn1.scope },
   });
 
   const events = [];
@@ -286,30 +239,29 @@ test('revoked checks pendingRevocation & revocation reason codes FIRST, latches 
   });
   lifecycle.sync();
 
-  // Revocation reason code even when identity.status === "signed-out" MUST keep latch engaged
-  for (const reasonCode of REVOCATION_REASON_CODES) {
-    assert.equal(
-      resolvePromptInputScope({
-        carrier: 'web',
-        snapshot: {
-          pendingRevocation: false,
-          issue: { reasonCode },
-          identity: { status: 'signed-in', user: { accountId: 'acct-a' } },
-        },
-        viewKey: 'web-1-1',
-      }),
-      null,
-    );
-  }
+  assert.equal(resolvePromptInputScope({
+    carrier: 'web',
+    snapshot: { revoked: true, issue: null, pendingRevocation: false, identity: shell.snapshot.identity },
+    viewKey: 'web-1-1',
+  }), null);
 
   const revokedWithSignedOutSnap = {
     identity: { status: 'signed-out' },
     runtime: { status: 'disconnected' },
+    revoked: true,
     pendingRevocation: false,
-    issue: { area: 'runtime', reasonCode: 'RUNTIME_CLIENT_SOURCE_PAUSED', message: 'Paused' },
-    webView: null,
+    issue: null,
+    view: null,
   };
   shell.snapshot = revokedWithSignedOutSnap;
+  const late = createNimiShellLifecycleController({
+    shell,
+    onState: assert.fail,
+    onDetach: assert.fail,
+    onClearPrivate: () => events.push({ kind: 'late-purge' }),
+  });
+  late.sync();
+  assert.deepEqual(events.at(-1), { kind: 'late-purge' });
   lifecycle.sync(new CustomEvent('nimi:state-change', {
     detail: { snapshot: revokedWithSignedOutSnap },
   }));
@@ -320,9 +272,9 @@ test('revoked checks pendingRevocation & revocation reason codes FIRST, latches 
   const staleSnap = {
     identity: { status: 'signed-in', viewKey: 'identity-1', user: { accountId: 'acct-a' } },
     runtime: { status: 'disconnected' },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: { viewKey: 'web-1-1', scope: null },
+    view: { viewKey: 'web-1-1', scope: null },
   };
   shell.snapshot = staleSnap;
   lifecycle.sync(new CustomEvent('nimi:state-change', {
@@ -335,9 +287,9 @@ test('revoked checks pendingRevocation & revocation reason codes FIRST, latches 
   const explicitSignedOutSnap = {
     identity: { status: 'signed-out' },
     runtime: { status: 'disconnected', reason: 'signed-out' },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: null,
+    view: null,
   };
   shell.snapshot = explicitSignedOutSnap;
   lifecycle.sync(new CustomEvent('nimi:state-change', {
@@ -350,9 +302,9 @@ test('revoked checks pendingRevocation & revocation reason codes FIRST, latches 
   const freshSnap = {
     identity: { status: 'signed-in', viewKey: 'identity-2', user: { accountId: 'acct-b' } },
     runtime: { status: 'connected', scope: conn2.scope },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: { viewKey: 'web-2-1', scope: conn2.scope },
+    view: { viewKey: 'web-2-1', scope: conn2.scope },
   };
   shell.snapshot = freshSnap;
   lifecycle.sync(new CustomEvent('nimi:scope-change', {
@@ -451,9 +403,9 @@ test('T4 image capability profile fails closed when unconfigured, missing profil
   const shell = createFakeShell({
     identity: { status: 'signed-in', viewKey: 'identity-1' },
     runtime: { status: 'connected', scope },
-    pendingRevocation: false,
+    revoked: false,
     issue: null,
-    webView: null,
+    view: { viewKey: scope.viewKey, scope },
   });
   // Unconfigured slot fails closed
   shell.setSlotState('image', { slotId: 'image', ready: false, posture: 'not-configured' });
@@ -469,7 +421,9 @@ test('T4 image capability profile fails closed when unconfigured, missing profil
   // Revoked snapshot fails closed even if slot cache previously marked ready
   shell.snapshot = {
     ...shell.snapshot,
-    issue: { area: 'runtime', reasonCode: 'RUNTIME_CLIENT_SOURCE_PAUSED', message: 'Paused' },
+    revoked: true,
+    issue: null,
+    pendingRevocation: false,
   };
   assert.equal((await readNimiImageCapability({ shell })).ready, false);
 });

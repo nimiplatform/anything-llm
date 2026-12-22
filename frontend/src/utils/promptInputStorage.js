@@ -1,5 +1,3 @@
-import { isRevokedSnapshot } from "../nimi/sessionLifecycle.js";
-
 export const USER_PROMPT_INPUT_MAP = "anythingllm_user_prompt_input_map";
 const USER_PROMPT_INPUT_MAP_PREFIX = `${USER_PROMPT_INPUT_MAP}:`;
 
@@ -101,7 +99,7 @@ export function resolvePromptInputScope({
 } = {}) {
   if (
     snapshot &&
-    (isRevokedSnapshot(snapshot) || snapshot.identity?.status !== "signed-in")
+    (snapshot.revoked || snapshot.identity?.status !== "signed-in")
   ) {
     return null;
   }

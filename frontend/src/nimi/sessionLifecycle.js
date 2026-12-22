@@ -1,42 +1,9 @@
-export const REVOCATION_REASON_CODES = new Set([
-  "RUNTIME_CLIENT_SOURCE_PAUSED",
-  "RUNTIME_CLIENT_NOT_ADMITTED",
-  "SOURCE_NOT_ALLOWED",
-  "RUNTIME_CLIENT_CONTEXT_INVALID",
-  "PRIMARY_RUNTIME_BINDING_CHANGED",
-  "RUNTIME_CLIENT_SOURCE_CHANGED",
-]);
-
-export function isRevocationReasonCode(reasonCode) {
-  return typeof reasonCode === "string" && REVOCATION_REASON_CODES.has(reasonCode);
-}
-
-export function isRevokedSnapshot(snapshot) {
-  if (!snapshot) return false;
-  return Boolean(
-    snapshot.pendingRevocation || isRevocationReasonCode(snapshot.issue?.reasonCode)
-  );
-}
-
 export function isExplicitSignedOut(snapshot) {
   if (!snapshot) return false;
   return (
     snapshot.identity?.status === "signed-out" ||
     snapshot.runtime?.reason === "signed-out"
   );
-}
-
-/**
- * Resolves a carrier-consistent stable viewKey without ever comparing
- * `scope.viewKey` (`connection-*`) against `webView.viewKey` (`web-*-*`)
- * or `identity.viewKey` (`identity-*`).
- */
-export function resolveStableViewKey({
-  detail = null,
-  snapshot = null,
-  scope = null,
-} = {}) {
-  return detail?.viewKey ?? snapshot?.webView?.viewKey ?? scope?.viewKey ?? null;
 }
 
 /**
@@ -86,15 +53,12 @@ export function createNimiShellLifecycleController({
         ? (ev.detail?.snapshot ?? shell.snapshot)
         : shell.snapshot;
 
-    // 1. Check pendingRevocation and revocation reason codes FIRST so an
-    // active revocation with `identity.status === "signed-out"` never clears
-    // the revocation latch prematurely.
-    if (scopeDetail?.reason === "revoked" || isRevokedSnapshot(snap)) {
-      latchRevoked(snap?.runtime?.scope ?? shell.scope ?? null);
+    if (scopeDetail?.reason === "revoked" || snap?.revoked) {
+      latchRevoked();
       return;
     }
 
-    // 2. Explicit signed-out (including state-change-only sign-out after
+    // Explicit signed-out (including state-change-only sign-out after
     // manual-disconnect or revoked) clears the revocation latch and purges
     // all private account state.
     if (scopeDetail?.reason === "signed-out" || isExplicitSignedOut(snap)) {
@@ -102,20 +66,16 @@ export function createNimiShellLifecycleController({
       return;
     }
 
-    // 3. Startup checking / unavailable identity detaches without purging
+    // Startup checking / unavailable identity detaches without purging
     // persisted same-account drafts across page refreshes.
     if (!snap || snap.identity?.status !== "signed-in") {
       detach();
       return;
     }
 
-    const nextScope = scopeDetail
-      ? (scopeDetail.scope ?? null)
-      : snap.runtime?.status === "connected"
-        ? (snap.runtime.scope ?? null)
-        : (snap.webView?.scope ?? null);
+    const nextScope = snap.view?.scope ?? null;
 
-    // 4. While revocation-latched, stay locked until explicit signed-out
+    // While revocation-latched, stay locked until explicit signed-out
     // (handled above) or a brand-new live connected scope.
     if (revokedLatch) {
       const canUnlock =
@@ -140,11 +100,7 @@ export function createNimiShellLifecycleController({
       return;
     }
 
-    const nextViewKey = resolveStableViewKey({
-      detail: scopeDetail,
-      snapshot: snap,
-      scope: nextScope,
-    });
+    const nextViewKey = snap.view?.viewKey;
     if (!nextViewKey) {
       detach();
       return;

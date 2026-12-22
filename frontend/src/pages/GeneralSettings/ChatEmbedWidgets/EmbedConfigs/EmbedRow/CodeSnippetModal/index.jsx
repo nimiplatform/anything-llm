@@ -48,7 +48,7 @@ const ScriptTag = ({ embed }) => {
   const [copied, setCopied] = useState(false);
   const scriptHost = import.meta.env.DEV
     ? "http://localhost:3000"
-    : window.location.origin;
+    : window.location.origin + (import.meta.env.NIMI_WEB_RELEASE_PATH ?? "");
   const serverHost = import.meta.env.DEV
     ? "http://localhost:3001"
     : window.location.origin;

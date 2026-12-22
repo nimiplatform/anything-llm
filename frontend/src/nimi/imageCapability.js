@@ -1,5 +1,4 @@
 import { getNimiShell, isNimiSlotReady } from "@nimiplatform/app-shell";
-import { isRevokedSnapshot } from "./sessionLifecycle.js";
 
 const FAIL_CLOSED_IMAGE_CAPABILITY = Object.freeze({
   ready: false,
@@ -64,7 +63,7 @@ export async function readNimiImageCapability({ shell = getNimiShell() } = {}) {
     !shell ||
     !shell.scope ||
     shell.scope.signal?.aborted ||
-    isRevokedSnapshot(shell.snapshot) ||
+    shell.snapshot.revoked ||
     shell.snapshot?.identity?.status !== "signed-in"
   ) {
     return FAIL_CLOSED_IMAGE_CAPABILITY;
@@ -77,7 +76,7 @@ export async function readNimiImageCapability({ shell = getNimiShell() } = {}) {
     typeof shell.refreshSlot === "function"
   ) {
     await shell.refreshSlot("image", shell.scope.signal).catch(() => undefined);
-    if (shell.scope?.signal?.aborted || isRevokedSnapshot(shell.snapshot)) {
+    if (shell.scope?.signal?.aborted || shell.snapshot.revoked) {
       return FAIL_CLOSED_IMAGE_CAPABILITY;
     }
     slot = shell.getSlotState?.("image") ?? null;
@@ -94,7 +93,7 @@ export async function readNimiImageCapability({ shell = getNimiShell() } = {}) {
     const config = await shell.scope.client.aiConfig
       .get({ slotId: "image" })
       .catch(() => null);
-    if (shell.scope?.signal?.aborted || isRevokedSnapshot(shell.snapshot)) {
+    if (shell.scope?.signal?.aborted || shell.snapshot.revoked) {
       return FAIL_CLOSED_IMAGE_CAPABILITY;
     }
     if (config) {

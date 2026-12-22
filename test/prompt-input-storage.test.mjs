@@ -92,12 +92,12 @@ test('two distinct web identities (viewKey A vs viewKey B) with the same workspa
     // Distinct viewKeys without accountId
     const scopeA = resolvePromptInputScope({
       carrier: 'web',
-      snapshot: { pendingRevocation: false, identity: { status: 'signed-in', user: null } },
+      snapshot: { revoked: false, identity: { status: 'signed-in', user: null } },
       viewKey: 'web-1-1',
     });
     const scopeB = resolvePromptInputScope({
       carrier: 'web',
-      snapshot: { pendingRevocation: false, identity: { status: 'signed-in', user: null } },
+      snapshot: { revoked: false, identity: { status: 'signed-in', user: null } },
       viewKey: 'web-2-2',
     });
     assert.notEqual(scopeA, scopeB);
@@ -128,7 +128,7 @@ test('web carrier isolates accounts across mid-session tab close even when viewK
     const scopeA = resolvePromptInputScope({
       carrier: 'web',
       snapshot: {
-        pendingRevocation: false,
+        revoked: false,
         identity: { status: 'signed-in', user: { accountId: 'acct-a', displayName: 'Alice' } },
       },
       viewKey: 'web-1-1',
@@ -144,7 +144,7 @@ test('web carrier isolates accounts across mid-session tab close even when viewK
     const scopeB = resolvePromptInputScope({
       carrier: 'web',
       snapshot: {
-        pendingRevocation: false,
+        revoked: false,
         identity: { status: 'signed-in', user: { accountId: 'acct-b', displayName: 'Bob' } },
       },
       viewKey: 'web-1-1',
@@ -215,7 +215,7 @@ test('sign-out / revocation clears drafts, cancels pending debounced writes, blo
     const scopeA = resolvePromptInputScope({
       carrier: 'web',
       snapshot: {
-        pendingRevocation: false,
+        revoked: false,
         identity: { status: 'signed-in', user: { accountId: 'acct-a' } },
       },
       viewKey: 'web-1-1',
@@ -256,12 +256,12 @@ test('sign-out / revocation clears drafts, cancels pending debounced writes, blo
     assert.equal(readPromptInputDraft('general'), '');
     assert.deepEqual(env.storage.keys(), ['theme']);
 
-    // pendingRevocation and signed-out snapshots always resolve to null scope
+    // revoked and signed-out snapshots always resolve to null scope
     assert.equal(
       resolvePromptInputScope({
         carrier: 'web',
         snapshot: {
-          pendingRevocation: true,
+          revoked: true,
           identity: { status: 'signed-in', user: { accountId: 'acct-a' } },
         },
         viewKey: 'web-1-1',
@@ -271,7 +271,7 @@ test('sign-out / revocation clears drafts, cancels pending debounced writes, blo
     assert.equal(
       resolvePromptInputScope({
         carrier: 'web',
-        snapshot: { pendingRevocation: false, identity: { status: 'signed-out' } },
+        snapshot: { revoked: false, identity: { status: 'signed-out' } },
         viewKey: 'web-1-1',
       }),
       null,
