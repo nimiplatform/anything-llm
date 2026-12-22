@@ -1,6 +1,8 @@
 import { memo, useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { saveAs } from "file-saver";
+import { getNimiShell } from "@nimiplatform/app-shell";
+import { readNimiImageCapability } from "@/nimi/imageCapability";
 import {
   DownloadSimple,
   Copy,
@@ -28,7 +30,38 @@ function ImageGenerationCard({ props }) {
   const [status, setStatus] = useState("loading");
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [canEditImage, setCanEditImage] = useState(
+    !import.meta.env.VITE_NIMI_PERSONAL_APP
+  );
   const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!import.meta.env.VITE_NIMI_PERSONAL_APP) return;
+    let active = true;
+    const refreshCapability = () => {
+      void readNimiImageCapability()
+        .then((capability) => {
+          if (active) setCanEditImage(Boolean(capability.ready && capability.canEdit));
+        })
+        .catch(() => {
+          if (active) setCanEditImage(false);
+        });
+    };
+    refreshCapability();
+    const shell = getNimiShell();
+    const onSlotChange = (ev) => {
+      if (!ev?.detail?.slotId || ev.detail.slotId === "image") refreshCapability();
+    };
+    shell?.addEventListener("nimi:slot-change", onSlotChange);
+    shell?.addEventListener("nimi:scope-change", refreshCapability);
+    shell?.addEventListener("nimi:revoked", refreshCapability);
+    return () => {
+      active = false;
+      shell?.removeEventListener("nimi:slot-change", onSlotChange);
+      shell?.removeEventListener("nimi:scope-change", refreshCapability);
+      shell?.removeEventListener("nimi:revoked", refreshCapability);
+    };
+  }, []);
 
   useEffect(() => {
     let revokeUrl = null;
@@ -178,13 +211,15 @@ function ImageGenerationCard({ props }) {
 
               {menuOpen && (
                 <div className="absolute right-0 mt-1 w-36 rounded-lg bg-zinc-900 light:bg-white border border-zinc-700 light:border-slate-200 shadow-lg z-10 overflow-hidden">
-                  <button
-                    onClick={handleEdit}
-                    className="w-full flex items-center gap-x-2 px-3 py-2 text-sm text-white light:text-slate-700 hover:bg-zinc-800 light:hover:bg-slate-100 border-none"
-                  >
-                    <PencilSimple size={14} weight="bold" />
-                    {t("imageGeneration.card.edit")}
-                  </button>
+                  {canEditImage && (
+                    <button
+                      onClick={handleEdit}
+                      className="w-full flex items-center gap-x-2 px-3 py-2 text-sm text-white light:text-slate-700 hover:bg-zinc-800 light:hover:bg-slate-100 border-none"
+                    >
+                      <PencilSimple size={14} weight="bold" />
+                      {t("imageGeneration.card.edit")}
+                    </button>
+                  )}
                   <button
                     onClick={handleDownload}
                     className="w-full flex items-center gap-x-2 px-3 py-2 text-sm text-white light:text-slate-700 hover:bg-zinc-800 light:hover:bg-slate-100 border-none"

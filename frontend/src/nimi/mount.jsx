@@ -7,6 +7,7 @@ import {
   resolvePromptInputScope,
   setPromptInputScope,
 } from "../utils/promptInputStorage";
+import { createNimiShellLifecycleController } from "./sessionLifecycle";
 import "./shell.css";
 
 const Workspace = lazy(() => import("../workspace-router"));
@@ -101,65 +102,48 @@ function AppShellFrame({ carrier, requestWorkspace }) {
   useEffect(() => {
     const controller = new AbortController();
     let cleanup = null;
-    let lastViewKey = null;
 
     void waitForNimiShell({ signal: controller.signal })
       .then((shell) => {
         if (controller.signal.aborted) return;
-        const clear = () => {
-          lastViewKey = null;
-          clearPromptInputStorage();
-          setScope(null);
-          setViewKey(null);
-          setDraftScope(null);
-        };
-        const sync = () => {
-          const snap = shell.snapshot;
-          if (
-            !snap ||
-            snap.pendingRevocation ||
-            snap.identity.status !== "signed-in"
-          ) {
-            clear();
-            return;
-          }
-          const nextScope =
-            snap.runtime.status === "connected"
-              ? snap.runtime.scope
-              : carrier === "web"
-                ? (snap.webView?.scope ?? null)
-                : null;
-          const nextViewKey =
-            carrier === "web"
-              ? (snap.webView?.viewKey ?? null)
-              : (nextScope?.viewKey ?? null);
-          if (!nextViewKey) {
-            clear();
-            return;
-          }
-          if (carrier === "web") {
-            const nextDraftScope = resolvePromptInputScope({
-              carrier,
-              snapshot: snap,
-              viewKey: nextViewKey,
-            });
-            setPromptInputScope(nextDraftScope);
-            setDraftScope(nextDraftScope);
-          } else if (lastViewKey !== null && lastViewKey !== nextViewKey) {
+        const lifecycle = createNimiShellLifecycleController({
+          shell,
+          onClearPrivate: () => {
+            clearPromptInputStorage();
+            setScope(null);
+            setViewKey(null);
+            setDraftScope(null);
+          },
+          onDetach: () => {
             setPromptInputScope(null);
-          }
-          lastViewKey = nextViewKey;
-          setScope(nextScope);
-          setViewKey(nextViewKey);
-        };
-        sync();
-        shell.addEventListener("nimi:scope-change", sync);
-        shell.addEventListener("nimi:state-change", sync);
-        shell.addEventListener("nimi:revoked", clear);
+            setScope(null);
+            setViewKey(null);
+            setDraftScope(null);
+          },
+          onState: ({ snapshot: snap, scope: nextScope, viewKey: nextViewKey, viewChanged }) => {
+            if (carrier === "web") {
+              const nextDraftScope = resolvePromptInputScope({
+                carrier,
+                snapshot: snap,
+                viewKey: nextViewKey,
+              });
+              setPromptInputScope(nextDraftScope);
+              setDraftScope(nextDraftScope);
+            } else if (viewChanged) {
+              setPromptInputScope(null);
+            }
+            setScope(nextScope);
+            setViewKey(nextViewKey);
+          },
+        });
+        lifecycle.sync();
+        shell.addEventListener("nimi:scope-change", lifecycle.sync);
+        shell.addEventListener("nimi:state-change", lifecycle.sync);
+        shell.addEventListener("nimi:revoked", lifecycle.revoked);
         cleanup = () => {
-          shell.removeEventListener("nimi:scope-change", sync);
-          shell.removeEventListener("nimi:state-change", sync);
-          shell.removeEventListener("nimi:revoked", clear);
+          shell.removeEventListener("nimi:scope-change", lifecycle.sync);
+          shell.removeEventListener("nimi:state-change", lifecycle.sync);
+          shell.removeEventListener("nimi:revoked", lifecycle.revoked);
         };
       })
       .catch(() => undefined);

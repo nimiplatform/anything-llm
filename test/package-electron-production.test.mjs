@@ -4,6 +4,7 @@ import { lstat, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { isNimiStorageNotFoundError } from '@nimiplatform/sdk/app';
 import {
   assertPackagedAnythingLlmResources,
   planRuntimeNodeModules,
@@ -237,6 +238,8 @@ test('Electron packager script and main host agree on resources/anythingllm layo
   assert.match(packagerSource, /extraResource:\s*extraResources/);
   assert.match(packagerSource, /await\s+assertPackagedAnythingLlmResources\(resourcesRoot\)/);
 
+  assert.match(packagerSource, /asar:\s*\{\s*unpack:\s*'\*\.\{node,dylib,dll\}'\s*\}/);
+
   const mainSource = await readFile(path.join(appRoot, 'src-electron', 'main.ts'), 'utf8');
   assert.match(mainSource, /app\.isPackaged\s*\?\s*path\.join\(process\.resourcesPath,\s*['"]anythingllm['"]\)\s*:\s*appRoot/);
   assert.match(mainSource, /app\.on\(['"]before-quit['"],\s*\(event\)\s*=>/);
@@ -244,4 +247,16 @@ test('Electron packager script and main host agree on resources/anythingllm layo
   assert.match(mainSource, /bridge\.unregister\(\)/);
   assert.match(mainSource, /await\s+stopTunnelAndWorkspace\(\)/);
   assert.match(mainSource, /\.finally\(\(\)\s*=>\s*\{\s*quitting\s*=\s*true;\s*app\.quit\(\);\s*\}\)/);
+  // Session invalidation must retire unconditionally without branching on cause.retryable.
+  assert.match(mainSource, /onSessionInvalidated:\s*\(\)\s*=>\s*\{\s*sessionGeneration\s*\+=\s*1;\s*void\s+stopTunnelAndWorkspace\(\);\s*resetAccountScopedRenderer\(\);\s*\}/);
+  assert.doesNotMatch(mainSource, /retryable/);
+
+  // Workspace worker must use SDK's carrier-neutral storage predicate rather than raw reasonCode lists.
+  const workerSource = await readFile(path.join(appRoot, 'src-electron', 'workspace-worker.ts'), 'utf8');
+  assert.match(workerSource, /import\s*\{\s*isNimiStorageNotFoundError\s*\}\s*from\s*['"]@nimiplatform\/sdk\/app['"]/);
+  assert.match(workerSource, /isNimiStorageNotFoundError\(error\)/);
+  assert.equal(isNimiStorageNotFoundError({ reasonCode: 'APP_STORAGE_ENTRY_NOT_FOUND' }), true);
+  assert.equal(isNimiStorageNotFoundError({ reasonCode: 'not-found' }), true);
+  assert.equal(isNimiStorageNotFoundError({ reasonCode: 'NOT_FOUND' }), true);
+  assert.equal(isNimiStorageNotFoundError({ reasonCode: 'INTERNAL' }), false);
 });

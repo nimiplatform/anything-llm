@@ -59,9 +59,11 @@ function agentSkillWhitelistEndpoints(app) {
     [validatedRequest],
     async (_request, response) => {
       try {
-        return response
-          .status(200)
-          .json({ available: !!process.env.IMAGE_GEN_PROVIDER });
+        const available =
+          process.env.ANYTHINGLLM_NIMI_WORKER === "1"
+            ? await require("../utils/nimi/media").isImageReady()
+            : !!process.env.IMAGE_GEN_PROVIDER;
+        return response.status(200).json({ available });
       } catch (e) {
         console.error(e);
         return response

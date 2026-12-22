@@ -649,4 +649,100 @@ describe("Wave D2: Loopback OpenAI bridge, ContextWindowCache, NimiEmbedder & 3A
       await server.close();
     }
   });
+
+  test("T4 image options omit unspecified fields for active capability profile defaults, transcode non-PNG outputs, and fail honestly when unavailable", async () => {
+    const media = require("../../../utils/nimi/media");
+    const sharp = require("sharp");
+    const webp1x1 = await sharp({
+      create: { width: 1, height: 1, channels: 4, background: { r: 20, g: 103, b: 92, alpha: 1 } },
+    })
+      .webp()
+      .toBuffer();
+
+    const receivedBodies = [];
+    let nextMode = "ok";
+    let imageSlotState = "ready";
+    const server = await startMockServer(async (req, res) => {
+      if (req.url === "/v1/models" && req.method === "GET") {
+        res.writeHead(200, { "content-type": "application/json", "x-nimi-config-revision": "1" });
+        res.end(JSON.stringify({
+          object: "list",
+          data: imageSlotState === "missing" ? [] : [
+            {
+              id: "slot:image",
+              object: "model",
+              nimi: {
+                slot_id: "image",
+                revision: "1",
+                capabilities: ["image.generate"],
+                capability_states: { "image.generate": { state: imageSlotState } },
+              },
+            },
+          ],
+        }));
+        return;
+      }
+      if (req.url === "/v1/images/generations" && req.method === "POST") {
+        const body = await readJsonBody(req);
+        receivedBodies.push(body);
+        if (nextMode === "unconfigured") {
+          res.writeHead(409, { "content-type": "application/json" });
+          res.end(JSON.stringify({
+            error: { code: "NIMI_AI_SLOT_NOT_CONFIGURED", message: "The requested Nimi AI slot is not configured." },
+          }));
+          return;
+        }
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ created: 1700000000, data: [{ b64_json: webp1x1.toString("base64") }] }));
+        return;
+      }
+      res.writeHead(404).end();
+    });
+
+    try {
+      // Service-not-started / unconfigured bridge fails honestly without fabricating answers or images
+      __resetBridgeConfigForTest();
+      await expect(media.isImageReady()).resolves.toBe(false);
+      await expect(new NimiLLM().getChatCompletion([{ role: "user", content: "hello" }])).rejects.toThrow(/unavailable/i);
+      await expect(media.imageGenerator.generateImage({ prompt: "offline test" })).rejects.toThrow(/unavailable/i);
+
+      __setBridgeConfigForTest({ baseUrl: server.baseUrl, apiKey: "fixture-image-t4" });
+      await expect(media.isImageReady()).resolves.toBe(true);
+      imageSlotState = "missing";
+      await expect(media.isImageReady()).resolves.toBe(false);
+      imageSlotState = "unconfigured";
+      await expect(media.isImageReady()).resolves.toBe(false);
+      imageSlotState = "ready";
+
+      // Default call omits size/quality/style/background/output_format so active capability profile defaults apply
+      const generated = await media.imageGenerator.generateImage({ prompt: "a reading lamp" });
+      expect(receivedBodies[0]).toEqual({
+        model: "image",
+        prompt: "a reading lamp",
+        n: 1,
+        response_format: "b64_json",
+      });
+      // Non-PNG output (e.g. WebP selected via capability profile output_format) is cleanly converted to PNG
+      expect(generated.buffer.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))).toBe(true);
+
+      // Explicit size is forwarded when requested
+      await media.imageGenerator.generateImage({ prompt: "a square badge", size: "1024x1024" });
+      expect(receivedBodies[1]).toEqual({
+        model: "image",
+        prompt: "a square badge",
+        n: 1,
+        response_format: "b64_json",
+        size: "1024x1024",
+      });
+
+      // Unconfigured image slot fails honestly with reasonCode preserved
+      nextMode = "unconfigured";
+      await expect(media.imageGenerator.generateImage({ prompt: "needs slot" })).rejects.toMatchObject({
+        status: 409,
+        reasonCode: "NIMI_AI_SLOT_NOT_CONFIGURED",
+      });
+    } finally {
+      await server.close();
+    }
+  });
 });

@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { asNimiError } from '@nimiplatform/sdk';
+import { isNimiStorageNotFoundError } from '@nimiplatform/sdk/app';
 import type {
   NimiElectronAppBusinessServices,
   NimiElectronLocalAiBridgeEnv,
@@ -31,7 +31,7 @@ export class WorkspaceWorker {
     const signal = this.controller.signal;
     const reference = 'anythingllm/workspace.json';
     const record = await this.services.storage.readJson(reference).catch((error) => {
-      if (['NOT_FOUND', 'not-found'].includes(asNimiError(error).reasonCode)) return { value: null };
+      if (isNimiStorageNotFoundError(error)) return { value: null };
       throw error;
     });
     signal.throwIfAborted();

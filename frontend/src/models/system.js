@@ -1,5 +1,6 @@
 import { API_BASE, AUTH_TIMESTAMP, fullApiUrl } from "@/utils/constants";
 import { baseHeaders, safeJsonParse } from "@/utils/request";
+import { readNimiImageCapability } from "@/nimi/imageCapability";
 import DataConnector from "./dataConnector";
 import LiveDocumentSync from "./experimental/liveSync";
 import AgentPlugins from "./experimental/agentPlugins";
@@ -929,6 +930,10 @@ const System = {
    * @returns {Promise<boolean>}
    */
   isImageGenerationAvailable: async function () {
+    if (import.meta.env.VITE_NIMI_PERSONAL_APP) {
+      const capability = await readNimiImageCapability().catch(() => null);
+      return Boolean(capability?.ready);
+    }
     return fetch(`${API_BASE}/agent-skills/image-generation/is-available`, {
       method: "GET",
       headers: baseHeaders(),

@@ -1,4 +1,8 @@
-import { waitForNimiShell } from "@nimiplatform/app-shell";
+import {
+  isNimiSlotReady,
+  requireNimiRuntime,
+  waitForNimiShell,
+} from "@nimiplatform/app-shell";
 import { ArrowsDownUp } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,17 +17,31 @@ import { safeJsonParse } from "@/utils/request";
 const UPLOAD_FOLDER = "custom-documents";
 
 async function checkEmbeddingModel(t) {
-  const { scope } = await waitForNimiShell();
-  const config = await scope?.client.aiConfig.get({ slotId: "embed" }).catch(() => null);
-  if (scope?.signal.aborted) return false;
-  if (config?.effectiveSelections.some(
-    (selection) => selection.capabilityContract === "text.embed" && selection.state === "ready"
-  )) return true;
-
-  showToast(
-    t(config ? "connectors.directory.choose_embedding_model" : "connectors.directory.check_connection"),
-    "warning"
-  );
+  const shell = await waitForNimiShell().catch(() => null);
+  if (
+    shell?.scope &&
+    !shell.scope.signal?.aborted &&
+    shell.scope.features?.modelSettings &&
+    !isNimiSlotReady(shell.getSlotState("embed"))
+  ) {
+    await shell.refreshSlot("embed", shell.scope.signal).catch(() => undefined);
+  }
+  const gate = await requireNimiRuntime({
+    feature: "document-embedding",
+    action: "ai",
+    slotId: "embed",
+  });
+  if (gate.ok) return true;
+  if (!gate.prompted) {
+    showToast(
+      t(
+        gate.reason === "slot-unconfigured" || gate.reason === "slot-blocked"
+          ? "connectors.directory.choose_embedding_model"
+          : "connectors.directory.check_connection"
+      ),
+      "warning"
+    );
+  }
   return false;
 }
 

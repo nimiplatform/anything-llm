@@ -48,7 +48,7 @@
     "build": "vite build --config vite.desktop.config.ts",
     "build:electron": "tsc -p tsconfig.electron.json && node scripts/bundle-electron-preload.mjs",
     "build:electron:production": "node scripts/clean-electron-production.mjs && node scripts/generate-nimi-prisma.mjs && pnpm run build && pnpm run build:electron && node scripts/package-electron-production.mjs",
-    "test:app": "node scripts/generate-nimi-prisma.mjs && node --test test/workspace-tools.test.mjs test/package-electron-production.test.mjs test/prompt-input-storage.test.mjs && jest --runInBand --roots server collector --setupFilesAfterEnv ./test/nimi-jest-setup.cjs",
+    "test:app": "node scripts/generate-nimi-prisma.mjs && node --test test/workspace-tools.test.mjs test/package-electron-production.test.mjs test/prompt-input-storage.test.mjs test/nimi-shell-lifecycle.test.mjs && jest --runInBand --roots server collector --setupFilesAfterEnv ./test/nimi-jest-setup.cjs",
     "sync": "nimi-app sync",
     "dev:shell": "nimi-app dev",
     "dev:electron": "nimi-app dev --shell electron",
@@ -66,14 +66,14 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.2.1",
-    "electron": "45.7.0",
+    "electron": "45.8.2",
     "esbuild": "0.28.2",
     "pngjs": "7.0.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "yaml": "2.9.1",
-    "@nimiplatform/app-tools": "^0.17.0-rc.1",
-    "@nimiplatform/nimi-coding": "0.7.1"
+    "@nimiplatform/app-tools": "^0.18.0",
+    "@nimiplatform/nimi-coding": "^0.7.1"
   },
   "packageManager": "pnpm@10.34.9",
   "dependencies": {
@@ -82,9 +82,9 @@
     "i18next": "26.7.2",
     "lucide-react": "1.70.0",
     "react-i18next": "^17.0.0",
-    "@nimiplatform/sdk": "^0.26.0-rc.1",
-    "@nimiplatform/app-shell": "^0.26.0-rc.1",
-    "@nimiplatform/kit": "^0.26.0-rc.1",
+    "@nimiplatform/sdk": "^0.27.0",
+    "@nimiplatform/app-shell": "^0.27.0",
+    "@nimiplatform/kit": "^0.27.0",
     "react-toastify": "11.0.5"
   }
 }

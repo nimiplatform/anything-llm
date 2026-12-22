@@ -42,6 +42,16 @@ async function generateImage({ prompt, size, signal, images = [] }) {
 
 const imageGenerator = { generateImage, editImage: generateImage };
 
+async function isImageReady({ signal } = {}) {
+  try {
+    const { models } = await fetchModels({ signal });
+    const image = models.find((model) => model.nimi.slot_id === "image");
+    return image?.nimi?.capability_states?.["image.generate"]?.state === "ready";
+  } catch {
+    return false;
+  }
+}
+
 async function getCacheKey() {
   const { models } = await fetchModels();
   // The global revision belongs to main. Voice changes bump speech independently.
@@ -61,4 +71,4 @@ async function ttsBuffer(text) {
   return bytes;
 }
 
-module.exports = { transcribe, getCacheKey, ttsBuffer, NimiWhisper, imageGenerator };
+module.exports = { transcribe, getCacheKey, ttsBuffer, NimiWhisper, imageGenerator, isImageReady };
