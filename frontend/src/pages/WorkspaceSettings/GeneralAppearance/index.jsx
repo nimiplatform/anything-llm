@@ -3,6 +3,7 @@ import { castToType } from "@/utils/types";
 import showToast from "@/utils/toast";
 import { useEffect, useState } from "react";
 import AutosaveForm from "@/components/AutosaveForm";
+import { REFETCH_WORKSPACES_EVENT } from "@/components/Sidebar/ActiveWorkspaces";
 import WorkspaceName from "./WorkspaceName";
 import SuggestedChatMessages from "./SuggestedChatMessages";
 import DeleteWorkspace from "./DeleteWorkspace";
@@ -28,9 +29,13 @@ export default function GeneralInfo({ slug, deletionProtected = false }) {
       workspace.slug,
       data
     );
-    if (!updatedWorkspace)
+    if (!updatedWorkspace) {
       showToast(`Error: ${message}`, "error", { clear: true });
-    return !!updatedWorkspace;
+      return false;
+    }
+    setWorkspace(updatedWorkspace);
+    window.dispatchEvent(new CustomEvent(REFETCH_WORKSPACES_EVENT));
+    return true;
   };
 
   if (!workspace || loading) return null;

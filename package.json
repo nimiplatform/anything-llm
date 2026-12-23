@@ -48,7 +48,7 @@
     "build": "vite build --config vite.desktop.config.ts",
     "build:electron": "tsc -p tsconfig.electron.json && node scripts/bundle-electron-preload.mjs",
     "build:electron:production": "node scripts/clean-electron-production.mjs && node scripts/generate-nimi-prisma.mjs && pnpm run build && pnpm run build:electron && node scripts/package-electron-production.mjs",
-    "test:app": "node scripts/generate-nimi-prisma.mjs && node --test test/workspace-tools.test.mjs test/package-electron-production.test.mjs test/prompt-input-storage.test.mjs test/nimi-shell-lifecycle.test.mjs && jest --runInBand --roots server collector --setupFilesAfterEnv ./test/nimi-jest-setup.cjs",
+    "test:app": "node scripts/generate-nimi-prisma.mjs && node --test test/workspace-tools.test.mjs test/workspace-rename.test.mjs test/package-electron-production.test.mjs test/prompt-input-storage.test.mjs test/nimi-shell-lifecycle.test.mjs && jest --runInBand --roots server collector --setupFilesAfterEnv ./test/nimi-jest-setup.cjs",
     "sync": "nimi-app sync",
     "dev:shell": "nimi-app dev",
     "dev:electron": "nimi-app dev --shell electron",
