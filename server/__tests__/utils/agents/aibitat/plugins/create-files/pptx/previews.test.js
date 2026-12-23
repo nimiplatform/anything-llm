@@ -59,6 +59,7 @@ const decode = (url) => {
 };
 
 describe("slideThumbnail", () => {
+  // A cold Windows runner rasterizes the cover and 13 slides in this one test.
   test("bakes the cover and every layout into a 16:9 JPEG", async () => {
     const preview = createPreviewer(deck, getTheme("blue"));
     const slides = [null, ...everyLayout()];
@@ -73,7 +74,7 @@ describe("slideThumbnail", () => {
         576,
       ]);
     }
-  });
+  }, 15_000);
 
   test("escapes model text so it cannot break the SVG", async () => {
     const preview = createPreviewer(
