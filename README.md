@@ -1,3 +1,9 @@
+> **Independent Nimi adaptation** of [Mintplex-Labs/anything-llm](https://github.com/Mintplex-Labs/anything-llm)
+>
+> Nimi maintains this unofficial fork. No upstream endorsement is implied. [Report issues with this version to Nimi](https://github.com/nimiplatform/anything-llm/issues).
+>
+> Upstream maintainers are welcome to take over the integration. We honor requests to remove it even when the license allows continued use. [Adaptation policy](https://github.com/nimiplatform/nimi/blob/main/OPEN_SOURCE_ADAPTATIONS.md) · [ecosystem@nimi.ai](mailto:ecosystem@nimi.ai)
+
 ## Nimi workspace integration
 
 This checkout integrates AnythingLLM v1.21.0 (05e3446c). The Electron worker uses the existing Prisma 5.3.1 client and migration CLI against the App-owned SQLite database. The schema includes the upstream indexes, feedback, API scopes and roles. Generate the client with `pnpm --dir server exec prisma generate` before running the packaging tests. Nimi Home manages access to the personal workspace. Select models and voices in Nimi Center.
