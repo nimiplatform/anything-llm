@@ -72,7 +72,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "yaml": "2.9.1",
-    "@nimiplatform/app-tools": "^0.18.1",
+    "@nimiplatform/app-tools": "^0.18.4",
     "@nimiplatform/nimi-coding": "^0.7.1"
   },
   "packageManager": "pnpm@10.34.9",
