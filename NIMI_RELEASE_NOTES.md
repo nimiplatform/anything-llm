@@ -1,3 +1,7 @@
+# AnythingLLM 1.20.5 for Nimi
+
+- Publish dual-platform desktop packages via `@nimiplatform/app-tools@0.18.4` and the updated Apple Silicon build workflow.
+
 # AnythingLLM 1.20.4 for Nimi
 
 - Workspace access now follows the active Nimi account when the Web interface reconnects or you change accounts.
