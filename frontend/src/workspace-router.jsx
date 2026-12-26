@@ -2,6 +2,7 @@ import "regenerator-runtime/runtime.js";
 import React from "react";
 import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from "react-router-dom";
 import App from "@/App.jsx";
+import { FullScreenLoader } from "@/components/Preloader";
 import { PERMISSIONS } from "@/utils/permissions";
 import PrivateRoute, {
   AdminRoute,
@@ -463,5 +464,12 @@ const router = createRouter([
 ]);
 
 export default function WorkspaceRouter() {
+  // A lazy initial route can finish while Suspense delays the first commit.
+  // RouterProvider v6 only subscribes on commit and would miss that update.
+  const initialized = React.useSyncExternalStore(
+    router.subscribe,
+    () => router.state.initialized
+  );
+  if (!initialized) return <FullScreenLoader />;
   return <REACTWRAP><RouterProvider router={router} /></REACTWRAP>;
 }

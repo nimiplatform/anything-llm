@@ -1,3 +1,7 @@
+# AnythingLLM 1.20.6 for Nimi
+
+- Fixed a blank screen that could appear when opening the desktop app or following a workspace link. A loading indicator stays visible until the page is ready.
+
 # AnythingLLM 1.20.5 for Nimi
 
 - Publish dual-platform desktop packages via `@nimiplatform/app-tools@0.18.4` and the updated Apple Silicon build workflow.
